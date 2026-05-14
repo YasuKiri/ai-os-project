@@ -1,0 +1,34 @@
+{
+  "timestamp": "2026-05-13T12:48:09.599242",
+  "mode": "os",
+  "user_text": "テスト",
+  "reply": "\nRESPONSE:\nテストが正常に動作しています。どのようにお手伝いできますか？",
+  "memory_snapshot": "IDENTITY:\n\n\nOPERATIONAL:\n\n\nEPISODIC:\n",
+  "evaluation": "failure",
+  "meaning": {
+    "reason": "テストが正常に動作しています",
+    "category": "技術",
+    "pain_level": 1,
+    "money_potential": 0,
+    "urgency": 2
+  },
+  "patterns": {},
+  "diff": {},
+  "logs": {
+    "success_logs": [],
+    "failure_logs": [
+      {
+        "text": "テスト",
+        "reply": "\nRESPONSE:\nテストが正常に動作しています。どのようにお手伝いできますか？",
+        "evaluation": "failure",
+        "meaning": {
+          "reason": "テストが正常に動作しています",
+          "category": "技術",
+          "pain_level": 1,
+          "money_potential": 0,
+          "urgency": 2
+        }
+      }
+    ]
+  }
+}

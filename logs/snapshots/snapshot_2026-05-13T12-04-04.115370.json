@@ -1,0 +1,34 @@
+{
+  "timestamp": "2026-05-13T12:04:04.115370",
+  "mode": "os",
+  "user_text": "ohayou",
+  "reply": "Ohayou! How can I assist you today?",
+  "memory_snapshot": "IDENTITY:\n\n\nOPERATIONAL:\n\n\nEPISODIC:\n",
+  "evaluation": "neutral",
+  "meaning": {
+    "reason": "Assistance inquiry",
+    "category": "General Inquiry",
+    "pain_level": 0,
+    "money_potential": 0,
+    "urgency": "low"
+  },
+  "patterns": {},
+  "diff": {},
+  "logs": {
+    "success_logs": [
+      {
+        "text": "ohayou",
+        "reply": "Ohayou! How can I assist you today?",
+        "evaluation": "neutral",
+        "meaning": {
+          "reason": "Assistance inquiry",
+          "category": "General Inquiry",
+          "pain_level": 0,
+          "money_potential": 0,
+          "urgency": "low"
+        }
+      }
+    ],
+    "failure_logs": []
+  }
+}

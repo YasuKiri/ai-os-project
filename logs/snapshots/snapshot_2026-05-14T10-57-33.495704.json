@@ -1,0 +1,34 @@
+{
+  "timestamp": "2026-05-14T10:57:33.495704",
+  "mode": "os",
+  "user_text": "hello",
+  "reply": "Hello! How can I assist you today?",
+  "memory_snapshot": "IDENTITY:\n\n\nOPERATIONAL:\n\n\nEPISODIC:\n",
+  "evaluation": "success",
+  "meaning": {
+    "pain_level": 0.5,
+    "money_potential": 0.5,
+    "urgency": 0.5,
+    "category": "unknown",
+    "reason": "parse_error"
+  },
+  "patterns": {},
+  "diff": {},
+  "logs": {
+    "success_logs": [
+      {
+        "text": "hello",
+        "reply": "Hello! How can I assist you today?",
+        "evaluation": "success",
+        "meaning": {
+          "pain_level": 0.5,
+          "money_potential": 0.5,
+          "urgency": 0.5,
+          "category": "unknown",
+          "reason": "parse_error"
+        }
+      }
+    ],
+    "failure_logs": []
+  }
+}

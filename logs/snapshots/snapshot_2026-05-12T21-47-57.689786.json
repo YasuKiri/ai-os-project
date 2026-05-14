@@ -1,0 +1,34 @@
+{
+  "timestamp": "2026-05-12T21:47:57.689786",
+  "mode": "os",
+  "user_text": "こんにちは",
+  "reply": "こんにちは！どのようにお手伝いできますか？",
+  "memory_snapshot": "IDENTITY:\n\n\nOPERATIONAL:\n\n\nEPISODIC:\n",
+  "evaluation": "neutral",
+  "meaning": {
+    "reason": "こんにちは！どのようにお手伝いできますか？",
+    "category": "greeting",
+    "pain_level": 0,
+    "money_potential": 0,
+    "urgency": "none"
+  },
+  "patterns": {},
+  "diff": {},
+  "logs": {
+    "success_logs": [
+      {
+        "text": "こんにちは",
+        "reply": "こんにちは！どのようにお手伝いできますか？",
+        "evaluation": "neutral",
+        "meaning": {
+          "reason": "こんにちは！どのようにお手伝いできますか？",
+          "category": "greeting",
+          "pain_level": 0,
+          "money_potential": 0,
+          "urgency": "none"
+        }
+      }
+    ],
+    "failure_logs": []
+  }
+}

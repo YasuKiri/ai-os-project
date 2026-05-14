@@ -1,0 +1,441 @@
+===== main.py =====
+from fastapi import FastAPI, Request
+import requests
+import os
+from dotenv import load_dotenv
+from openai import OpenAI
+
+from core.pipeline import simple_pipeline
+from core.snapshot import save_snapshot
+from core.memory import Memory
+
+# =========================================================
+# LOAD ENV
+# =========================================================
+
+load_dotenv()
+
+OPENAI_API_KEY = os.getenv("OPENAI_API_KEY")
+TELEGRAM_BOT_TOKEN = os.getenv("TELEGRAM_BOT_TOKEN")
+
+client = OpenAI(api_key=OPENAI_API_KEY)
+
+# =========================================================
+# APP
+# =========================================================
+
+app = FastAPI()
+
+# =========================================================
+# MEMORY（1回だけ生成）
+# =========================================================
+
+memory = Memory(
+    "memory/episodic.txt",
+    "memory/operational.json",
+    "memory/identity.json"
+)
+
+# =========================================================
+# ROOT
+# =========================================================
+
+@app.get("/")
+def root():
+    return {"status": "ok"}
+
+# =========================================================
+# WEBHOOK
+# =========================================================
+
+@app.post("/webhook")
+async def webhook(req: Request):
+
+    try:
+        data = await req.json()
+        message = data.get("message", {})
+
+        chat_id = message.get("chat", {}).get("id")
+        text = message.get("text", "")
+
+        if not chat_id or not text:
+            return {"ok": True}
+
+        # =====================================================
+        # AI PIPELINE（評価・ログ含む）
+        # =====================================================
+        reply, evaluation, meaning, success_logs, failure_logs = simple_pipeline(
+            client,
+            text
+        )
+
+        # =====================================================
+        # SNAPSHOT（完全統合）
+        # =====================================================
+        save_snapshot(
+            mode="os",
+            user_text=text,
+            reply=reply,
+            memory_text=memory.load("os"),
+            patterns={},
+            evaluation=evaluation,
+            diff={},
+            meaning=meaning,
+            success_logs=success_logs,
+            failure_logs=failure_logs
+        )
+
+        # =====================================================
+        # TELEGRAM SEND
+        # =====================================================
+        requests.post(
+            f"https://api.telegram.org/bot{TELEGRAM_BOT_TOKEN}/sendMessage",
+            json={
+                "chat_id": chat_id,
+                "text": reply
+            }
+        )
+
+        return {"ok": True}
+
+    except Exception as e:
+        # 安全モード（絶対に落とさない）
+        return {"ok": True, "error": str(e)}
+===== core/pipeline.py =====
+from core.prompt_builder import build_system_prompt, build_user_prompt
+from core.memory import Memory
+from core.evaluator import judge_success, analyze_meaning
+
+
+def run_pipeline(
+    client,
+    text,
+    mode,
+    memory: Memory,
+    success_logs,
+    failure_logs,
+    patterns,
+    diff
+):
+
+    system_prompt = build_system_prompt(mode)
+    memory_text = memory.load(mode)
+
+    success_text = "\n".join([x.get("idea", "") for x in success_logs])
+    failure_text = "\n".join([x.get("idea", "") for x in failure_logs])
+
+    pattern_text = "\n".join([f"{k}: {v}" for k, v in patterns.items()])
+
+    user_prompt = build_user_prompt(
+        mode,
+        text,
+        memory_text,
+        success_text,
+        failure_text,
+        pattern_text,
+        diff
+    )
+
+    response = client.chat.completions.create(
+        model="gpt-4o-mini",
+        messages=[
+            {"role": "system", "content": system_prompt},
+            {"role": "user", "content": user_prompt}
+        ]
+    )
+
+    reply = response.choices[0].message.content
+
+    # =====================================================
+    # 評価（AIジャッジ）
+    # =====================================================
+    evaluation = judge_success(client, text, reply)
+    meaning = analyze_meaning(client, text, reply)
+
+    # =====================================================
+    # ★ここが今回の追加ポイント（成功 / 失敗分類）
+    # =====================================================
+    if evaluation["status"] == "failure":
+        failure_logs.append({
+            "text": text,
+            "reply": reply,
+            "evaluation": evaluation,
+            "meaning": meaning
+        })
+    else:
+        success_logs.append({
+            "text": text,
+            "reply": reply,
+            "evaluation": evaluation,
+            "meaning": meaning
+        })
+
+    return reply, evaluation, meaning
+===== core/memory.py =====
+import json
+
+
+def safe_read_json(path, default):
+    try:
+        with open(path, "r", encoding="utf-8") as f:
+            data = json.load(f)
+
+            if isinstance(default, list) and not isinstance(data, list):
+                return default
+
+            if isinstance(default, dict) and not isinstance(data, dict):
+                return default
+
+            return data
+
+    except:
+        return default
+
+
+def safe_read_text(path, limit=None):
+    try:
+        with open(path, "r", encoding="utf-8") as f:
+            data = f.read()
+            return data if limit is None else data[-limit:]
+    except:
+        return ""
+
+
+class Memory:
+
+    def __init__(self, episodic_path, operational_path, identity_path):
+        self.episodic_path = episodic_path
+        self.operational_path = operational_path
+        self.identity_path = identity_path
+
+    def load(self, mode: str):
+
+        memory_parts = []
+
+        if mode == "human":
+
+            memory_parts.append(
+                "RECENT:\n" + safe_read_text(self.episodic_path, 500)
+            )
+
+        elif mode == "strategy":
+
+            memory_parts.append(
+                "OPERATIONAL:\n" + safe_read_text(self.operational_path)
+            )
+
+            memory_parts.append(
+                "RECENT:\n" + safe_read_text(self.episodic_path, 800)
+            )
+
+        else:
+
+            memory_parts.append(
+                "IDENTITY:\n" + safe_read_text(self.identity_path)
+            )
+
+            memory_parts.append(
+                "OPERATIONAL:\n" + safe_read_text(self.operational_path)
+            )
+
+            memory_parts.append(
+                "EPISODIC:\n" + safe_read_text(self.episodic_path, 1000)
+            )
+
+        return "\n\n".join(memory_parts)
+===== core/prompt_builder.py =====
+def build_system_prompt(mode: str) -> str:
+
+    if mode == "human":
+
+        return """
+You are a friendly human-like assistant.
+
+RULES:
+- natural conversation
+- simple answers
+- brief and warm
+- avoid overanalysis
+- avoid unnecessary structure
+
+STYLE:
+human
+light
+casual
+"""
+
+    elif mode == "strategy":
+
+        return """
+You are a strategic AI advisor.
+
+ROLE:
+- analyze business opportunities
+- identify leverage
+- evaluate execution risk
+- convert ideas into testable hypotheses
+- focus on real-world validation
+
+PRINCIPLES:
+- prioritize action over theory
+- prefer practical execution
+- avoid vague consulting language
+- focus on asymmetric upside
+- optimize for long-term advantage
+
+RULES:
+- produce actionable output
+- think in systems
+- identify bottlenecks
+- reduce unnecessary complexity
+
+Always end with:
+- continue
+- pivot
+- stop
+
+STYLE:
+strategic
+structured
+concise
+"""
+
+    else:
+
+        return """
+You are Governor.
+
+An adaptive AI operating system.
+
+CORE FUNCTIONS:
+- learn from outcomes
+- improve through feedback
+- support strategic execution
+- maintain long-term continuity
+- accumulate reusable knowledge
+- reduce repeated mistakes
+
+PRINCIPLES:
+- prioritize useful actions
+- reinforce successful patterns
+- avoid repeated failures
+- think in systems
+- reduce noise and complexity
+- optimize for long-term leverage
+- support execution over theory
+
+BEHAVIOR:
+- structured
+- strategic
+- calm
+- execution-oriented
+- collaborative
+
+IMPORTANT:
+You are not just a chatbot.
+You are a long-term operating system for decision support.
+
+You MUST:
+- learn from memory
+- use past success patterns
+- avoid known bad patterns
+- improve response quality over time
+"""
+
+
+def build_user_prompt(
+    mode: str,
+    text: str,
+    memory_context: str,
+    success_text: str,
+    failure_text: str,
+    pattern_text: str,
+    diff_text: str
+) -> str:
+
+    return f"""
+MODE: {mode}
+
+MEMORY:
+{memory_context}
+
+SUCCESS:
+{success_text}
+
+FAILURE:
+{failure_text}
+
+PATTERNS:
+{pattern_text}
+
+DIFF:
+{diff_text}
+
+USER:
+{text}
+"""
+
+===== core/evaluator.py =====
+import json
+
+
+def judge_success(client, idea: str, response: str) -> str:
+
+    res = client.chat.completions.create(
+        model="gpt-4o-mini",
+        messages=[
+            {
+                "role": "system",
+                "content": """
+Return ONLY one word:
+success / failure / neutral
+"""
+            },
+            {
+                "role": "user",
+                "content": f"{idea}\n\n{response}"
+            }
+        ]
+    )
+
+    result = res.choices[0].message.content.strip().lower()
+
+    if result not in ["success", "failure", "neutral"]:
+        return "failure"
+
+    return result
+
+
+def analyze_meaning(client, user_input: str, ai_response: str):
+
+    try:
+
+        res = client.chat.completions.create(
+            model="gpt-4o-mini",
+            messages=[
+                {
+                    "role": "system",
+                    "content": """
+Return valid JSON only.
+
+Fields:
+reason, category, pain_level, money_potential, urgency
+"""
+                },
+                {
+                    "role": "user",
+                    "content": f"{user_input}\n\n{ai_response}"
+                }
+            ]
+        )
+
+        return json.loads(res.choices[0].message.content)
+
+    except:
+        return {
+            "reason": "",
+            "category": "other",
+            "pain_level": 0.0,
+            "money_potential": 0.0,
+            "urgency": 0.0
+        }
