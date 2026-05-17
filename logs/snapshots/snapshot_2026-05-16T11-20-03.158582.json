@@ -1,0 +1,41 @@
+{
+  "timestamp": "2026-05-16T11:20:03.158582",
+  "mode": "os",
+  "user_text": "おはよう",
+  "reply": "現在一時的に応答生成に失敗しました。",
+  "memory_snapshot": "\n\n",
+  "evaluation": "failure",
+  "meaning": {
+    "pain_level": 0.5,
+    "money_potential": 0.5,
+    "urgency": 0.5,
+    "category": "error",
+    "reason": "Error code: 401 - {'error': {'message': 'Incorrect API key provided: xxx. You can find your API key at https://platform.openai.com/account/api-keys.', 'type': 'invalid_request_error', 'param': None, 'code': 'invalid_api_key'}}"
+  },
+  "patterns": {},
+  "diff": {},
+  "logs": {
+    "success_logs": [],
+    "failure_logs": [
+      {
+        "text": "おはよう",
+        "reply": "現在一時的に応答生成に失敗しました。",
+        "evaluation": "failure",
+        "meaning": {
+          "pain_level": 0.5,
+          "money_potential": 0.5,
+          "urgency": 0.5,
+          "category": "error",
+          "reason": "Error code: 401 - {'error': {'message': 'Incorrect API key provided: xxx. You can find your API key at https://platform.openai.com/account/api-keys.', 'type': 'invalid_request_error', 'param': None, 'code': 'invalid_api_key'}}"
+        },
+        "llm_error": "Error code: 401 - {'error': {'message': 'Incorrect API key provided: xxx. You can find your API key at https://platform.openai.com/account/api-keys.', 'type': 'invalid_request_error', 'param': None, 'code': 'invalid_api_key'}}",
+        "market": [],
+        "mvp": null,
+        "repair_signal": {
+          "action": "explore",
+          "diff": 0.7
+        }
+      }
+    ]
+  }
+}

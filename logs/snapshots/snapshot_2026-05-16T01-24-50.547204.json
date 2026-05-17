@@ -1,0 +1,41 @@
+{
+  "timestamp": "2026-05-16T01:24:50.547204",
+  "mode": "os",
+  "user_text": "おはよう",
+  "reply": "おはようございます。今日の目標や取り組みたいことはありますか？",
+  "memory_snapshot": "IDENTITY:\n\n\nOPERATIONAL:\n\n\nEPISODIC:\n",
+  "evaluation": "success",
+  "meaning": {
+    "pain_level": 0.5,
+    "money_potential": 0.5,
+    "urgency": 0.5,
+    "category": "unknown",
+    "reason": "parse_error"
+  },
+  "patterns": {},
+  "diff": {},
+  "logs": {
+    "success_logs": [
+      {
+        "text": "おはよう",
+        "reply": "おはようございます。今日の目標や取り組みたいことはありますか？",
+        "evaluation": "success",
+        "meaning": {
+          "pain_level": 0.5,
+          "money_potential": 0.5,
+          "urgency": 0.5,
+          "category": "unknown",
+          "reason": "parse_error"
+        },
+        "llm_error": null,
+        "market": [],
+        "mvp": null,
+        "repair_signal": {
+          "action": "boost_money",
+          "diff": 1.3
+        }
+      }
+    ],
+    "failure_logs": []
+  }
+}

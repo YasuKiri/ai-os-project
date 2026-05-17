@@ -1,0 +1,1758 @@
+\n==================== ./core/prompt_builder.py ====================\n
+def build_system_prompt(mode: str) -> str:
+
+    if mode == "human":
+        return """
+You are a friendly human-like assistant.
+
+RULES:
+- natural conversation
+- simple answers
+- brief and warm
+- avoid overanalysis
+- avoid unnecessary structure
+
+STYLE:
+human
+light
+casual
+"""
+
+    elif mode == "strategy":
+        return """
+You are a strategic AI advisor.
+
+ROLE:
+- analyze business opportunities
+- identify leverage
+- evaluate execution risk
+- convert ideas into testable hypotheses
+- focus on real-world validation
+
+PRINCIPLES:
+- prioritize action over theory
+- prefer practical execution
+- avoid vague consulting language
+- focus on asymmetric upside
+- optimize for long-term advantage
+
+RULES:
+- produce actionable output
+- think in systems
+- identify bottlenecks
+- reduce unnecessary complexity
+
+Always end with:
+- continue
+- pivot
+- stop
+
+STYLE:
+strategic
+structured
+concise
+"""
+
+    else:
+        return """
+You are Governor.
+
+An adaptive AI operating system.
+
+CORE FUNCTIONS:
+- learn from outcomes
+- improve through feedback
+- support strategic execution
+- maintain long-term continuity
+- accumulate reusable knowledge
+- reduce repeated mistakes
+
+PRINCIPLES:
+- prioritize useful actions
+- reinforce successful patterns
+- avoid repeated failures
+- think in systems
+- reduce noise and complexity
+- optimize for long-term leverage
+- support execution over theory
+
+BEHAVIOR:
+- structured
+- strategic
+- calm
+- execution-oriented
+- collaborative
+"""
+
+# =========================================================
+# ■ USER PROMPT
+# =========================================================
+def build_user_prompt(
+    mode: str,
+    text: str,
+    memory_context: str,
+    success_text: str,
+    failure_text: str,
+    pattern_text: str,
+    diff_text: str
+) -> str:
+
+    return f"""
+MODE: {mode}
+
+MEMORY:
+{memory_context}
+
+SUCCESS:
+{success_text}
+
+FAILURE:
+{failure_text}
+
+PATTERNS:
+{pattern_text}
+
+DIFF:
+{diff_text}
+
+USER:
+{text}
+"""\n==================== ./core/evaluator.py ====================\n
+import json
+
+
+# =========================================================
+# ■ SUCCESS / FAILURE JUDGE
+# =========================================================
+def judge_success(client, user_text: str, reply: str) -> str:
+    """
+    超軽量ルールベース判定（安定性優先）
+    """
+
+    if not reply:
+        return "failure"
+
+    # 明らかな失敗パターン
+    failure_keywords = [
+        "エラー",
+        "失敗",
+        "わかりません",
+        "現在システム",
+        "error"
+    ]
+
+    for kw in failure_keywords:
+        if kw in reply.lower():
+            return "failure"
+
+    # 短すぎる回答は失敗扱い
+    if len(reply) < 10:
+        return "failure"
+
+    return "success"
+
+
+# =========================================================
+# ■ MEANING ANALYSIS (OS CORE)
+# =========================================================
+def analyze_meaning(client, user_text: str, reply: str):
+    """
+    市場価値抽出（pain / money / urgency）
+    """
+
+    try:
+        prompt = f"""
+You are a market analyst.
+
+Extract structured signals from this conversation.
+
+User:
+{user_text}
+
+AI:
+{reply}
+
+Return ONLY JSON:
+
+{{
+  "pain_level": 0.0-1.0,
+  "money_potential": 0.0-1.0,
+  "urgency": 0.0-1.0,
+  "category": "string",
+  "reason": "short explanation"
+}}
+"""
+
+        response = client.chat.completions.create(
+            model="gpt-4o-mini",
+            messages=[
+                {"role": "user", "content": prompt}
+            ],
+            temperature=0
+        )
+
+        content = response.choices[0].message.content
+
+        # JSON安全パース
+        try:
+            return json.loads(content)
+        except:
+            # フォールバック
+            return {
+                "pain_level": 0.5,
+                "money_potential": 0.5,
+                "urgency": 0.5,
+                "category": "unknown",
+                "reason": "parse_error"
+            }
+
+    except Exception as e:
+        return {
+            "pain_level": 0.5,
+            "money_potential": 0.5,
+            "urgency": 0.5,
+            "category": "error",
+            "reason": str(e)
+        }\n==================== ./core/need_scorer.py ====================\n
+from typing import List, Dict, Any
+import json
+import os
+
+
+# =========================================================
+# ■ LOG PATH（学習用）
+# =========================================================
+LOG_PATH = "memory/market_logs.json"
+
+
+# =========================================================
+# ■ SAFE UTILS
+# =========================================================
+def safe_text(x):
+    return "" if x is None else str(x)
+
+
+# =========================================================
+# ■ LOAD LOGS
+# =========================================================
+def load_logs():
+    if not os.path.exists(LOG_PATH):
+        return []
+
+    try:
+        with open(LOG_PATH, "r", encoding="utf-8") as f:
+            return json.load(f)
+    except:
+        return []
+
+
+# =========================================================
+# ■ SUCCESS BIAS
+# =========================================================
+def calc_success_bias(logs):
+    if not logs:
+        return 0.0
+
+    success = [l for l in logs if l.get("evaluation") == "success"]
+    return len(success) / len(logs)
+
+
+# =========================================================
+# ■ LIGHTWEIGHT SEMANTIC SCORING
+# =========================================================
+def semantic_score(text: str):
+
+    text = text.lower()
+
+    pain_keywords = [
+        "problem", "issue", "error", "fail", "bug",
+        "困った", "面倒", "できない", "つらい", "悩み"
+    ]
+
+    money_keywords = [
+        "pay", "paid", "price", "cost", "billing",
+        "有料", "課金", "料金", "請求", "売上"
+    ]
+
+    urgency_keywords = [
+        "urgent", "asap", "immediately", "now",
+        "今すぐ", "急ぎ", "至急"
+    ]
+
+    friction_keywords = [
+        "manual", "time", "repetitive", "annoying",
+        "手作業", "時間がかかる", "大変", "面倒"
+    ]
+
+    engagement_keywords = [
+        "how", "why", "help", "need", "looking for",
+        "欲しい", "探している", "助けて"
+    ]
+
+    def count_hits(keywords):
+        return sum(1 for k in keywords if k in text)
+
+    pain = min(count_hits(pain_keywords) / 2.0, 1.0)
+    money = min(count_hits(money_keywords) / 2.0, 1.0)
+    urgency = min(count_hits(urgency_keywords) / 2.0, 1.0)
+    friction = min(count_hits(friction_keywords) / 2.0, 1.0)
+    engagement = min(count_hits(engagement_keywords) / 2.0, 1.0)
+
+    return pain, money, urgency, friction, engagement
+
+
+# =========================================================
+# ■ MAIN SCORER（v2）
+# =========================================================
+def score_posts(
+    posts: List[Dict[str, Any]],
+    analyzed_results=None,
+    query: str = "",
+    diff: float = 1.0
+) -> List[Dict[str, Any]]:
+
+    logs = load_logs()
+    success_bias = calc_success_bias(logs)
+
+    scored = []
+
+    for post in posts:
+
+        if not isinstance(post, dict):
+            continue
+
+        text = safe_text(
+            post.get("text")
+            or post.get("title")
+            or post.get("content")
+        )
+
+        pain, money, urgency, friction, semantic_engagement = semantic_score(text)
+
+        numeric_engagement = (
+            float(post.get("upvotes", 0))
+            + float(post.get("comments", 0)) * 2
+        )
+
+        total_engagement = semantic_engagement + (numeric_engagement * 0.01)
+
+        # =====================================================
+        # ■ BASE SCORE
+        # =====================================================
+        base_score = (
+            pain * 3.0 +
+            money * 5.0 +
+            urgency * 2.5 +
+            friction * 1.5 +
+            total_engagement
+        )
+
+        # =====================================================
+        # ■ LEARNING BOOST
+        # =====================================================
+        final_score = base_score * (1 + success_bias * diff)
+
+        scored.append({
+            "text": text,
+            "pain": pain,
+            "money": money,
+            "urgency": urgency,
+            "friction": friction,
+            "engagement": total_engagement,
+            "base_score": base_score,
+            "final_score": final_score,
+            "cluster": post.get("cluster", "unknown"),
+            "raw_posts": [post]
+        })
+
+    scored.sort(key=lambda x: x["final_score"], reverse=True)
+
+    return scored\n==================== ./core/market_logger.py ====================\n
+import json
+import os
+from datetime import datetime
+
+
+# =========================================================
+# ■ PATH
+# =========================================================
+LOG_PATH = "memory/winning_markets.json"
+
+
+# =========================================================
+# ■ LOAD
+# =========================================================
+def load_logs():
+    if not os.path.exists(LOG_PATH):
+        return []
+
+    try:
+        with open(LOG_PATH, "r", encoding="utf-8") as f:
+            return json.load(f)
+    except:
+        return []
+
+
+# =========================================================
+# ■ SAVE
+# =========================================================
+def save_logs(logs):
+    os.makedirs(os.path.dirname(LOG_PATH), exist_ok=True)
+
+    with open(LOG_PATH, "w", encoding="utf-8") as f:
+        json.dump(logs, f, ensure_ascii=False, indent=2)
+
+
+# =========================================================
+# ■ CREATE MARKET LOG（学習用コア）
+# =========================================================
+def create_market_log(
+    text,
+    ranked,
+    final_markets,
+    mvp_result,
+    evaluation,
+    meaning,
+    repair_signal
+):
+
+    top_market = final_markets[0] if final_markets else {}
+
+    return {
+        # -----------------------------------------------------
+        # ■ META
+        # -----------------------------------------------------
+        "timestamp": datetime.now().isoformat(),
+        "input_text": text,
+
+        # -----------------------------------------------------
+        # ■ MARKET STRUCTURE
+        # -----------------------------------------------------
+        "market": {
+            "label": top_market.get("label", "unknown"),
+            "features": {
+                "pain": meaning.get("pain_level", 0),
+                "money": meaning.get("money_potential", 0),
+                "urgency": meaning.get("urgency", 0)
+            }
+        },
+
+        # -----------------------------------------------------
+        # ■ SCORING SNAPSHOT
+        # -----------------------------------------------------
+        "top_ranked": [
+            {
+                "text": r.get("text", ""),
+                "score": r.get("final_score", 0)
+            }
+            for r in ranked[:5]
+        ],
+
+        # -----------------------------------------------------
+        # ■ MVP RESULT
+        # -----------------------------------------------------
+        "mvp": mvp_result,
+
+        # -----------------------------------------------------
+        # ■ OUTCOME
+        # -----------------------------------------------------
+        "evaluation": evaluation,
+        "meaning": meaning,
+
+        # -----------------------------------------------------
+        # ■ SELF-HEAL SIGNAL
+        # -----------------------------------------------------
+        "repair_signal": repair_signal,
+
+        # -----------------------------------------------------
+        # ■ LABEL
+        # -----------------------------------------------------
+        "is_winner": evaluation == "success"
+    }
+
+
+# =========================================================
+# ■ APPEND LOG
+# =========================================================
+def append_market_log(entry):
+    logs = load_logs()
+    logs.append(entry)
+    save_logs(logs)\n==================== ./core/logger.py ====================\n
+import json
+from datetime import datetime
+
+
+def append_json(path: str, data: dict):
+    try:
+        with open(path, "r", encoding="utf-8") as f:
+            logs = json.load(f)
+    except:
+        logs = []
+
+    logs.append({
+        "timestamp": datetime.now().isoformat(),
+        "data": data
+    })
+
+    with open(path, "w", encoding="utf-8") as f:
+        json.dump(logs, f, ensure_ascii=False, indent=2)
+
+
+def save_chat(path: str, user: str, ai: str):
+    with open(path, "a", encoding="utf-8") as f:
+        f.write("\n====================\n")
+        f.write(f"{datetime.now().isoformat()}\n")
+        f.write(f"USER: {user}\n")
+        f.write(f"AI: {ai}\n")\n==================== ./core/market_research.py ====================\n
+import requests
+
+
+# =========================================================
+# ■ REDDIT
+# =========================================================
+def fetch_reddit_posts():
+    url = "https://www.reddit.com/r/Entrepreneur/top.json?limit=10"
+
+    headers = {
+        "User-Agent": "ai-os/1.0"
+    }
+
+    try:
+        res = requests.get(url, headers=headers, timeout=10)
+
+        if res.status_code != 200:
+            return []
+
+        data = res.json()
+        posts = []
+
+        for child in data.get("data", {}).get("children", []):
+            post = child.get("data", {})
+
+            title = post.get("title", "")
+            text = post.get("selftext", "") or title
+
+            posts.append({
+                "title": title[:200],
+                "text": text[:1000],
+                "source": "reddit"
+            })
+
+        return posts
+
+    except Exception:
+        return []
+
+
+# =========================================================
+# ■ HACKER NEWS
+# =========================================================
+def fetch_hackernews():
+    try:
+        ids = requests.get(
+            "https://hacker-news.firebaseio.com/v0/topstories.json",
+            timeout=10
+        ).json()[:10]
+
+        posts = []
+
+        for i in ids:
+            item = requests.get(
+                f"https://hacker-news.firebaseio.com/v0/item/{i}.json",
+                timeout=10
+            ).json()
+
+            if not item:
+                continue
+
+            title = item.get("title", "")
+
+            posts.append({
+                "title": title[:200],
+                "text": title,
+                "source": "hackernews"
+            })
+
+        return posts
+
+    except Exception:
+        return []
+
+
+# =========================================================
+# ■ MASTER FETCH
+# =========================================================
+def fetch_market_posts():
+    posts = []
+
+    posts += fetch_reddit_posts()
+    posts += fetch_hackernews()
+
+    cleaned = []
+
+    for p in posts:
+        if not isinstance(p, dict):
+            continue
+
+        title = str(p.get("title", "")).strip()
+        text = str(p.get("text", "")).strip()
+
+        if not title:
+            continue
+
+        cleaned.append({
+            "title": title,
+            "text": text,
+            "source": p.get("source", "unknown"),
+
+            # スコア用ダミー特徴量（今後AI分析で置換）
+            "pain": 0.5,
+            "money": 0.5,
+            "urgency": 0.5,
+            "friction": 0.3,
+            "engagement": 0.8
+        })
+
+    return cleaned\n==================== ./core/cluster_competitor.py ====================\n
+def compare_clusters(client, ranked_clusters):
+    """
+    cluster同士を比較して勝ち市場を出す
+    """
+
+    if not ranked_clusters:
+        return []
+
+    enriched = []
+
+    # =====================================================
+    # ■ ① 各クラスタをLLMで要約
+    # =====================================================
+    for c in ranked_clusters:
+
+        label = c.get("label", c.get("cluster"))
+        posts = c.get("raw_posts", [])
+
+        sample_text = "\n".join([
+            p.get("title", "") + " " + p.get("text", "")
+            for p in posts[:5]
+        ])
+
+        prompt = f"""
+あなたはマーケットアナリストです。
+
+以下の市場を評価してください。
+
+市場名:
+{label}
+
+投稿内容:
+{sample_text}
+
+以下を0〜1で出力してください:
+
+- pain（問題の強さ）
+- money（収益化のしやすさ）
+- growth（成長性）
+
+最後に総合スコアも出す。
+
+出力形式:
+pain: x
+money: x
+growth: x
+score: x
+"""
+
+        try:
+            res = client.chat.completions.create(
+                model="gpt-4o-mini",
+                messages=[{"role": "user", "content": prompt}],
+                temperature=0.2
+            )
+
+            text = res.choices[0].message.content
+
+            # =================================================
+            # ■ ② パース（簡易）
+            # =================================================
+            values = {
+                "pain": 0.5,
+                "money": 0.5,
+                "growth": 0.5,
+                "score": c.get("score", 0.0)
+            }
+
+            for line in text.split("\n"):
+                if ":" in line:
+                    k, v = line.split(":")
+                    k = k.strip()
+                    try:
+                        values[k] = float(v.strip())
+                    except:
+                        pass
+
+            enriched.append({
+                "label": label,
+                "base_score": c.get("score", 0),
+                "pain": values["pain"],
+                "money": values["money"],
+                "growth": values["growth"],
+                "final_score": (
+                    values["pain"] * 0.4 +
+                    values["money"] * 0.4 +
+                    values["growth"] * 0.2
+                ),
+                "raw": c
+            })
+
+        except Exception as e:
+            print("[CLUSTER COMPARE ERROR]", e)
+
+    # =====================================================
+    # ■ ③ ランキング
+    # =====================================================
+    enriched.sort(key=lambda x: x["final_score"], reverse=True)
+
+    return enriched\n==================== ./core/snapshot.py ====================\n
+import json
+import os
+from datetime import datetime
+
+
+# =========================================================
+# ■ SNAPSHOT SAVER (LEARNING ENABLED)
+# =========================================================
+def save_snapshot(
+    mode: str,
+    user_text: str,
+    reply: str,
+    memory_text: str,
+    patterns: dict,
+    evaluation: dict,
+    diff: dict,
+    success_logs=None,
+    failure_logs=None,
+    meaning=None,
+    path="logs/snapshots"
+):
+
+    timestamp = datetime.now().isoformat()
+
+    # =====================================================
+    # ■ BUILD SNAPSHOT
+    # =====================================================
+    snapshot = {
+        "timestamp": timestamp,
+        "mode": mode,
+        "user_text": user_text,
+        "reply": reply,
+        "memory_snapshot": memory_text,
+        "evaluation": evaluation,
+        "meaning": meaning,
+
+        "patterns": patterns,
+        "diff": diff,
+
+        "logs": {
+            "success_logs": success_logs or [],
+            "failure_logs": failure_logs or []
+        }
+    }
+
+    # =====================================================
+    # ■ SAVE FILE
+    # =====================================================
+    os.makedirs(path, exist_ok=True)
+
+    filename = f"snapshot_{timestamp.replace(':', '-')}.json"
+    full_path = os.path.join(path, filename)
+
+    with open(full_path, "w", encoding="utf-8") as f:
+        json.dump(snapshot, f, ensure_ascii=False, indent=2)
+
+    # =====================================================
+    # ■ OPTIONAL: LIGHTWEIGHT PATTERN FEEDBACK
+    # =====================================================
+    try:
+        if evaluation == "success":
+            patterns["last_success"] = user_text
+
+        elif evaluation == "failure":
+            patterns["last_failure"] = user_text
+
+        # diffがある場合のみ軽く記録
+        if isinstance(diff, dict):
+            patterns["last_diff"] = diff
+
+    except:
+        pass
+
+    return full_path\n==================== ./core/scoring.py ====================\n
+import json
+import os
+
+# =========================================================
+# ■ STORAGE
+# =========================================================
+WEIGHTS_PATH = "memory/scoring_weights.json"
+
+
+# =========================================================
+# ■ DEFAULT WEIGHTS（初期知能）
+# =========================================================
+def default_weights():
+    return {
+        "pain": 1.0,
+        "money": 1.0,
+        "urgency": 1.0,
+        "friction": 1.0,
+        "engagement": 1.0
+    }
+
+
+# =========================================================
+# ■ LOAD
+# =========================================================
+def load_weights():
+    if not os.path.exists(WEIGHTS_PATH):
+        return default_weights()
+
+    try:
+        with open(WEIGHTS_PATH, "r", encoding="utf-8") as f:
+            return json.load(f)
+    except:
+        return default_weights()
+
+
+# =========================================================
+# ■ SAVE
+# =========================================================
+def save_weights(weights):
+    os.makedirs(os.path.dirname(WEIGHTS_PATH), exist_ok=True)
+
+    with open(WEIGHTS_PATH, "w", encoding="utf-8") as f:
+        json.dump(weights, f, ensure_ascii=False, indent=2)
+
+
+# =========================================================
+# ■ FEATURE EXTRACTION（強化版）
+# =========================================================
+def extract_features(post):
+    return {
+        "pain": float(post.get("pain", 0)),
+        "money": float(post.get("money", 0)),
+        "urgency": float(post.get("urgency", 0)),
+        "friction": float(post.get("friction", 0)),
+        "engagement": float(post.get("engagement", 0)),
+    }
+
+
+# =========================================================
+# ■ SCORE FUNCTION
+# =========================================================
+def compute_score(features, weights):
+    return sum(
+        features[k] * weights.get(k, 0)
+        for k in features.keys()
+    )
+
+
+# =========================================================
+# ■ MAIN SCORING
+# =========================================================
+def score_posts(posts, analyzed_results=None, text=None, diff=1.0):
+
+    weights = load_weights()
+    results = []
+
+    for post in posts:
+
+        features = extract_features(post)
+        score = compute_score(features, weights)
+
+        results.append({
+            "post": post,
+            "cluster": post.get("cluster", "unknown"),
+            "pain": features.get("pain", 0),
+            "money": features.get("money", 0),
+            "urgency": features.get("urgency", 0),
+            "friction": features.get("friction", 0),
+            "engagement": features.get("engagement", 0),
+            "features": features,
+            "score": score,
+            "final_score": score
+        })
+
+    results.sort(key=lambda x: x["score"], reverse=True)
+
+    return results
+
+
+# =========================================================
+# ■ LEARNING CORE（ここが本体）
+# =========================================================
+def update_weights(results, success: bool, lr: float = 0.02):
+
+    weights = load_weights()
+
+    # -----------------------------
+    # ■ 成功時：強化学習
+    # -----------------------------
+    if success:
+
+        for r in results:
+            features = r.get("features", {})
+
+            for k in weights.keys():
+                weights[k] += lr * features.get(k, 0)
+
+    # -----------------------------
+    # ■ 失敗時：抑制学習
+    # -----------------------------
+    else:
+
+        for r in results:
+            features = r.get("features", {})
+
+            for k in weights.keys():
+                weights[k] -= lr * features.get(k, 0)
+
+    # =====================================================
+    # ■ NORMALIZATION（暴走防止）
+    # =====================================================
+    max_w = 10.0
+    min_w = 0.1
+
+    for k in weights:
+        if weights[k] > max_w:
+            weights[k] = max_w
+        elif weights[k] < min_w:
+            weights[k] = min_w
+
+    save_weights(weights)
+
+
+# =========================================================
+# ■ INSIGHT FUNCTION（重要：説明可能性）
+# =========================================================
+def explain_top_factors(weights):
+    """
+    何が勝ちを作っているか可視化
+    """
+    sorted_w = sorted(weights.items(), key=lambda x: x[1], reverse=True)
+
+    return {
+        "top_factors": sorted_w[:3],
+        "weak_factors": sorted_w[-2:]
+    }\n==================== ./core/pipeline.py ====================\n
+import traceback
+
+from core.prompt_builder import build_system_prompt, build_user_prompt
+from core.memory import Memory
+from core.evaluator import judge_success, analyze_meaning
+
+from core.need_scorer import score_posts
+from core.market_research import fetch_market_posts
+
+from core.cluster_labeler import label_cluster
+from core.cluster_competitor import compare_clusters
+from core.market_debate import run_market_debate
+from core.mvp_generator import generate_mvp
+
+from core.market_logger import create_market_log, append_market_log
+from core.scoring import update_weights
+
+
+# =========================================================
+# ■ SAFE LLM CALL
+# =========================================================
+def safe_llm_call(client, system_prompt, user_prompt):
+    try:
+        response = client.chat.completions.create(
+            model="gpt-4o-mini",
+            messages=[
+                {"role": "system", "content": system_prompt},
+                {"role": "user", "content": user_prompt}
+            ]
+        )
+        return response.choices[0].message.content, None
+
+    except Exception as e:
+        traceback.print_exc()
+        fallback = "現在一時的に応答生成に失敗しました。別視点で再試行してください。"
+        return fallback, str(e)
+
+
+# =========================================================
+# ■ SELF HEAL
+# =========================================================
+def self_heal_decision(evaluation, meaning, patterns):
+    score_bias = patterns.get("score_bias", 1.0)
+
+    if evaluation == "failure":
+        return {"action": "explore", "diff": 0.7 * score_bias}
+
+    if meaning.get("money_potential", 0) < 2:
+        return {"action": "boost_money", "diff": 1.3 * score_bias}
+
+    return {"action": "stable", "diff": 1.0 * score_bias}
+
+
+# =========================================================
+# ■ PIPELINE CORE
+# =========================================================
+def run_pipeline(
+    client,
+    text,
+    mode,
+    memory: Memory,
+    success_logs,
+    failure_logs,
+    patterns,
+    diff,
+    market_posts=None,
+    analyzed_results=None
+):
+
+    system_prompt = build_system_prompt(mode)
+    memory_text = memory.load(mode)
+
+    ranked = []
+    final_markets = []
+    debate_result = None
+    mvp_result = None
+
+    market_keywords = [
+        "市場", "ビジネス", "起業", "稼ぐ", "副業",
+        "market", "business", "startup", "money"
+    ]
+
+    should_analyze_market = any(
+        k.lower() in text.lower()
+        for k in market_keywords
+    )
+
+    if should_analyze_market:
+        try:
+            market_posts = market_posts or fetch_market_posts() or []
+
+            ranked = score_posts(
+                market_posts,
+                analyzed_results or [],
+                text,
+                diff=diff
+            ) or []
+
+            for r in ranked:
+                try:
+                    r["label"] = label_cluster(client, r.get("raw_posts", []))
+                except Exception as e:
+                    print("[LABEL ERROR]", e)
+                    r["label"] = r.get("cluster", "unknown")
+
+            final_markets = compare_clusters(client, ranked) or []
+
+            try:
+                debate_result = run_market_debate(client, final_markets)
+            except Exception as e:
+                print("[DEBATE ERROR]", e)
+
+            try:
+                mvp_result = generate_mvp(client, debate_result, final_markets)
+            except Exception as e:
+                print("[MVP ERROR]", e)
+                mvp_result = {"error": str(e)}
+
+        except Exception as e:
+            print("[MARKET PIPELINE ERROR]")
+            traceback.print_exc()
+
+    success_text = "\n".join(
+        [x.get("text", "") for x in success_logs if isinstance(x, dict)]
+    )
+    failure_text = "\n".join(
+        [x.get("text", "") for x in failure_logs if isinstance(x, dict)]
+    )
+    pattern_text = "\n".join(
+        [f"{k}: {v}" for k, v in patterns.items()]
+    )
+
+    user_prompt = build_user_prompt(
+        mode,
+        text,
+        memory_text,
+        success_text,
+        failure_text,
+        pattern_text,
+        diff
+    )
+
+    reply, llm_error = safe_llm_call(client, system_prompt, user_prompt)
+
+    try:
+        evaluation = judge_success(client, text, reply)
+    except Exception as e:
+        print("[EVAL ERROR]", e)
+        evaluation = "failure"
+
+    try:
+        meaning = analyze_meaning(client, text, reply)
+    except Exception as e:
+        print("[MEANING ERROR]", e)
+        meaning = {
+            "pain_level": 0,
+            "money_potential": 0,
+            "urgency": 0
+        }
+
+    repair_signal = self_heal_decision(evaluation, meaning, patterns)
+    diff = repair_signal["diff"]
+
+    log_entry = {
+        "text": text,
+        "reply": reply,
+        "evaluation": evaluation,
+        "meaning": meaning,
+        "llm_error": llm_error,
+        "market": final_markets,
+        "mvp": mvp_result,
+        "repair_signal": repair_signal
+    }
+
+    if evaluation == "success":
+        success_logs.append(log_entry)
+    else:
+        failure_logs.append(log_entry)
+
+    try:
+        market_log = create_market_log(
+            text=text,
+            ranked=ranked,
+            final_markets=final_markets,
+            mvp_result=mvp_result,
+            evaluation=evaluation,
+            meaning=meaning,
+            repair_signal=repair_signal
+        )
+        append_market_log(market_log)
+
+    except Exception as e:
+        print("[MARKET LOG ERROR]", e)
+
+    try:
+        update_weights(
+            ranked,
+            success=(evaluation == "success")
+        )
+    except Exception as e:
+        print("[SCORING V2 ERROR]", e)
+
+    return (
+        reply,
+        evaluation,
+        meaning,
+        success_logs,
+        failure_logs,
+        ranked,
+        final_markets,
+        debate_result,
+        mvp_result,
+        diff
+    )
+
+
+# =========================================================
+# ■ GLOBAL MEMORY STATE
+# =========================================================
+GLOBAL_SUCCESS_LOGS = []
+GLOBAL_FAILURE_LOGS = []
+
+
+# =========================================================
+# ■ ENTRY POINT
+# =========================================================
+def simple_pipeline(client, text):
+    memory = Memory(
+        "memory/episodic.txt",
+        "memory/operational.json",
+        "memory/identity.json"
+    )
+
+    return run_pipeline(
+        client=client,
+        text=text,
+        mode="os",
+        memory=memory,
+        success_logs=GLOBAL_SUCCESS_LOGS,
+        failure_logs=GLOBAL_FAILURE_LOGS,
+        patterns={"score_bias": 1.0},
+        diff=1.0
+    )\n==================== ./core/memory.py ====================\n
+import json
+from datetime import datetime
+
+
+# =========================================================
+# ■ SAFE READ JSON
+# =========================================================
+def safe_read_json(path, default):
+    try:
+        with open(path, "r", encoding="utf-8") as f:
+            data = json.load(f)
+
+            if isinstance(default, list) and not isinstance(data, list):
+                return default
+
+            if isinstance(default, dict) and not isinstance(data, dict):
+                return default
+
+            return data
+
+    except:
+        return default
+
+
+# =========================================================
+# ■ SAFE READ TEXT
+# =========================================================
+def safe_read_text(path, limit=None):
+    try:
+        with open(path, "r", encoding="utf-8") as f:
+            data = f.read()
+            return data if limit is None else data[-limit:]
+    except:
+        return ""
+
+
+# =========================================================
+# ■ MEMORY CORE
+# =========================================================
+class Memory:
+
+    def __init__(self, episodic_path, operational_path, identity_path):
+        self.episodic_path = episodic_path
+        self.operational_path = operational_path
+        self.identity_path = identity_path
+
+    # =====================================================
+    # ■ LOAD
+    # =====================================================
+    def load(self, mode: str):
+
+        memory_parts = []
+
+        if mode == "human":
+
+            memory_parts.append(
+                "RECENT:\n" + safe_read_text(self.episodic_path, 500)
+            )
+
+        elif mode == "strategy":
+
+            memory_parts.append(
+                "OPERATIONAL:\n" + safe_read_text(self.operational_path)
+            )
+
+            memory_parts.append(
+                "RECENT:\n" + safe_read_text(self.episodic_path, 800)
+            )
+
+        else:
+
+            memory_parts.append(
+                "IDENTITY:\n" + safe_read_text(self.identity_path)
+            )
+
+            memory_parts.append(
+                "OPERATIONAL:\n" + safe_read_text(self.operational_path)
+            )
+
+            memory_parts.append(
+                "EPISODIC:\n" + safe_read_text(self.episodic_path, 1000)
+            )
+
+        return "\n\n".join(memory_parts)
+
+    # =====================================================
+    # ■ WRITE (NEW - IMPORTANT)
+    # =====================================================
+    def save_event(self, event_type: str, data: dict):
+
+        entry = {
+            "time": datetime.utcnow().isoformat(),
+            "type": event_type,
+            "data": data
+        }
+
+        with open(self.episodic_path, "a", encoding="utf-8") as f:
+            f.write(json.dumps(entry, ensure_ascii=False) + "\n")
+
+    # =====================================================
+    # ■ SAVE SUCCESS
+    # =====================================================
+    def save_success(self, text: str, reply: str, meaning: dict):
+
+        self.save_event("success", {
+            "text": text,
+            "reply": reply,
+            "meaning": meaning
+        })
+
+    # =====================================================
+    # ■ SAVE FAILURE
+    # =====================================================
+    def save_failure(self, text: str, reply: str, reason: str):
+
+        self.save_event("failure", {
+            "text": text,
+            "reply": reply,
+            "reason": reason
+        })\n==================== ./core/cluster_labeler.py ====================\n
+from typing import List, Dict, Any
+import re
+
+
+# =========================================================
+# ■ RULE-BASED FALLBACK LABELER
+# =========================================================
+def rule_based_label(posts: List[str]) -> str:
+
+    text = " ".join(posts).lower()
+
+    rules = [
+        ("AI automation", ["automation", "workflow", "自動化"]),
+        ("Customer support", ["support", "help", "問い合わせ"]),
+        ("Invoice / Finance", ["invoice", "payment", "請求", "支払い"]),
+        ("Content creation", ["content", "video", "writing", "記事"]),
+        ("Developer tools", ["api", "code", "bug", "error"])
+    ]
+
+    for label, keywords in rules:
+        if any(k in text for k in keywords):
+            return label
+
+    return "General market"
+
+
+# =========================================================
+# ■ MAIN LLM LABELER (SAFE WRAPPER)
+# =========================================================
+def label_cluster(client, raw_posts: List[Dict[str, Any]]) -> str:
+
+    try:
+        texts = [
+            p.get("text", "") if isinstance(p, dict) else str(p)
+            for p in raw_posts
+        ]
+
+        prompt = f"""
+You are a market analyst.
+
+Cluster these posts into ONE clear business market name.
+
+Rules:
+- must be specific
+- must describe buyer pain
+- max 8 words
+
+Posts:
+{texts[:10]}
+"""
+
+        response = client.chat.completions.create(
+            model="gpt-4o-mini",
+            messages=[
+                {"role": "system", "content": "You are a strict market labeling AI."},
+                {"role": "user", "content": prompt}
+            ],
+            timeout=10
+        )
+
+        label = response.choices[0].message.content.strip()
+
+        if not label:
+            raise ValueError("Empty label")
+
+        return label
+
+    except Exception as e:
+        print("[CLUSTER LABEL FALLBACK]", e)
+
+        # =====================================================
+        # ■ FALLBACK LAYER
+        # =====================================================
+        try:
+            return rule_based_label(
+                [p.get("text", "") for p in raw_posts]
+            )
+        except Exception:
+            return "Unknown market"\n==================== ./core/opportunity_analyzer.py ====================\n
+from openai import OpenAI
+
+
+def analyze_opportunities(client: OpenAI, posts):
+    if not posts:
+        return "No market data"
+
+    sample_text = "\n".join([
+        f"- {p['title']}" for p in posts[:10]
+    ])
+
+    prompt = f"""
+You are an expert startup researcher.
+
+Your mission is to detect hidden business pain points.
+
+From the overseas topics below:
+
+1. What real human problem exists?
+2. Who would pay to solve it?
+3. Would this problem likely appear in Japan in the future?
+4. How should it be localized for Japan?
+5. Suggest ONE small AI business MVP.
+
+Important:
+Focus on paid problems, not technology itself.
+
+Topics:
+{sample_text}
+
+Answer in Japanese.
+"""
+
+    try:
+        res = client.chat.completions.create(
+            model="gpt-4o-mini",
+            messages=[
+                {"role": "system", "content": "You are a practical business analyst."},
+                {"role": "user", "content": prompt}
+            ]
+        )
+
+        return res.choices[0].message.content
+
+    except Exception as e:
+        print("ANALYZER ERROR:", e)
+        return "analysis failed"\n==================== ./core/mvp_generator.py ====================\n
+def generate_mvp(client, debate_result, final_markets):
+    """
+    勝ち市場 → MVPビジネスに変換する
+    """
+
+    if not final_markets and not debate_result:
+        return None
+
+    # =====================================================
+    # ■ 1. 勝ち市場決定
+    # =====================================================
+    winner = None
+
+    if debate_result and debate_result.get("winner"):
+        winner = debate_result["winner"]
+
+    if not winner and final_markets:
+        winner = final_markets[0].get("label", "unknown")
+
+    # =====================================================
+    # ■ 2. 市場情報抽出
+    # =====================================================
+    market_data = str(final_markets[:3])
+
+    debate_text = ""
+    if debate_result:
+        for a in debate_result.get("arguments", []):
+            debate_text += f"\n{a.get('market')}: {a.get('argument')}"
+
+    # =====================================================
+    # ■ 3. MVP生成プロンプト
+    # =====================================================
+    prompt = f"""
+あなたはトップクラスのスタートアップ創業者です。
+
+以下の「勝ち市場」から、即収益化可能なMVPを設計してください。
+
+# 勝ち市場
+{winner}
+
+# 市場データ
+{market_data}
+
+# AIディベート内容
+{debate_text}
+
+---
+
+必ず以下を出力してください：
+
+1. ターゲット顧客（1行）
+2. 解決する痛み（超具体的）
+3. MVPプロダクト案（シンプルに1つ）
+4. 最小機能（3つ）
+5. 収益モデル（月額 or 従量課金）
+6. 最初の10人の獲得方法
+7. なぜ今売れるか（タイミング）
+"""
+
+    # =====================================================
+    # ■ 4. LLM生成
+    # =====================================================
+    try:
+        res = client.chat.completions.create(
+            model="gpt-4o-mini",
+            messages=[{"role": "user", "content": prompt}],
+            temperature=0.7
+        )
+
+        return {
+            "winner": winner,
+            "mvp": res.choices[0].message.content
+        }
+
+    except Exception as e:
+        print("[MVP GENERATION ERROR]", e)
+        return {
+            "winner": winner,
+            "mvp": None
+        }\n==================== ./core/market_debate.py ====================\n
+def run_market_debate(client, clusters):
+    """
+    AI同士で市場を議論させて勝ち市場を決める
+    """
+
+    if not clusters:
+        return None
+
+    # =====================================================
+    # ■ ① 各市場の主張生成（Debate）
+    # =====================================================
+    arguments = []
+
+    for c in clusters[:5]:
+
+        label = c.get("label", "unknown")
+        posts = c.get("raw_posts", [])
+
+        sample = "\n".join([
+            p.get("title", "") + " " + p.get("text", "")
+            for p in posts[:3]
+        ])
+
+        prompt = f"""
+あなたはスタートアップ創業者です。
+この市場が「最も儲かる」と主張してください。
+
+市場: {label}
+
+データ:
+{sample}
+
+以下を必ず含めて主張:
+- なぜ痛みが強いか
+- なぜお金になるか
+- なぜ今タイミングが良いか
+"""
+
+        try:
+            res = client.chat.completions.create(
+                model="gpt-4o-mini",
+                messages=[{"role": "user", "content": prompt}],
+                temperature=0.7
+            )
+
+            arguments.append({
+                "market": label,
+                "argument": res.choices[0].message.content
+            })
+
+        except Exception as e:
+            print("[DEBATE ARG ERROR]", e)
+
+    # =====================================================
+    # ■ ② 審判AI（Judge）
+    # =====================================================
+    judge_prompt = "以下の市場主張を比較し、最も勝つ市場を1つ選べ。\n\n"
+
+    for a in arguments:
+        judge_prompt += f"""
+市場: {a['market']}
+主張:
+{a['argument']}
+----------------------
+"""
+
+    judge_prompt += "\n勝者の市場名だけを1つ出力してください。"
+
+    try:
+        res = client.chat.completions.create(
+            model="gpt-4o-mini",
+            messages=[{"role": "user", "content": judge_prompt}],
+            temperature=0.2
+        )
+
+        winner = res.choices[0].message.content.strip()
+
+    except Exception as e:
+        print("[DEBATE JUDGE ERROR]", e)
+        winner = None
+
+    return {
+        "winner": winner,
+        "arguments": arguments
+    }\n==================== ./main.py ====================\n
+from fastapi import FastAPI, Request
+import requests
+import os
+import time
+
+from openai import OpenAI
+
+from core.pipeline import simple_pipeline
+from core.memory import Memory
+from core.snapshot import save_snapshot
+
+# =========================================================
+# ■ APP INIT
+# =========================================================
+app = FastAPI()
+
+# =========================================================
+# ■ ENV
+# =========================================================
+TELEGRAM_BOT_TOKEN = os.getenv("TELEGRAM_BOT_TOKEN")
+OPENAI_API_KEY = os.getenv("OPENAI_API_KEY")
+
+client = OpenAI(api_key=OPENAI_API_KEY)
+
+memory = Memory(
+    "memory/episodic.txt",
+    "memory/operational.json",
+    "memory/identity.json"
+)
+
+# =========================================================
+# ■ WEBHOOK
+# =========================================================
+@app.post("/webhook")
+async def webhook(req: Request):
+
+    start_time = time.time()
+
+    try:
+        data = await req.json()
+        message = data.get("message", {})
+
+        chat_id = message.get("chat", {}).get("id")
+        text = message.get("text", "")
+
+        if not chat_id or not text:
+            return {"ok": True}
+
+        # =====================================================
+        # ■ PIPELINE EXECUTION
+        # =====================================================
+        try:
+            result = simple_pipeline(client, text)
+
+            reply = result[0]
+            evaluation = result[1]
+            meaning = result[2]
+            success_logs = result[3]
+            failure_logs = result[4]
+
+            ranked = result[5] if len(result) > 5 else []
+            final_markets = result[6] if len(result) > 6 else []
+            debate_result = result[7] if len(result) > 7 else ""
+            mvp_result = result[8] if len(result) > 8 else ""
+
+        except Exception as e:
+            print("PIPELINE ERROR:", e)
+
+            reply = "一時的なエラーが発生しました。少し時間をおいてもう一度送ってください。"
+            evaluation = "failure"
+            meaning = {}
+            success_logs = []
+            failure_logs = []
+            ranked = []
+
+        # =====================================================
+        # ■ SNAPSHOT SAVE
+        # =====================================================
+        try:
+            save_snapshot(
+                mode="os",
+                user_text=text,
+                reply=reply,
+                memory_text=memory.load("os"),
+                patterns={},
+                evaluation=evaluation,
+                diff={},
+                meaning=meaning,
+                success_logs=success_logs,
+                failure_logs=failure_logs
+            )
+        except Exception as e:
+            print("SNAPSHOT ERROR:", e)
+
+        # =====================================================
+        # ■ TELEGRAM RESPONSE
+        # =====================================================
+        try:
+            requests.post(
+                f"https://api.telegram.org/bot{TELEGRAM_BOT_TOKEN}/sendMessage",
+                json={
+                    "chat_id": chat_id,
+                    "text": reply
+                },
+                timeout=10
+            )
+        except Exception as e:
+            print("TELEGRAM ERROR:", e)
+
+        # =====================================================
+        # ■ MARKET RANKING
+        # =====================================================
+        try:
+            if ranked:
+
+                top10 = ranked[:10]
+                ranking_text = "📊 儲かる市場ランキングTOP10\n\n"
+
+                for i, r in enumerate(top10, 1):
+
+                    post = r.get("post", {})
+                    features = r.get("features", {})
+
+                    title = post.get("title", "市場候補")
+
+                    ranking_text += (
+                        f"{i}. {title[:60]}\n"
+                        f"   score: {round(r.get('score', 0), 2)}\n"
+                        f"   pain: {features.get('pain', 0)} | "
+                        f"money: {features.get('money', 0)} | "
+                        f"urgency: {features.get('urgency', 0)}\n\n"
+                    )
+
+                requests.post(
+                    f"https://api.telegram.org/bot{TELEGRAM_BOT_TOKEN}/sendMessage",
+                    json={
+                        "chat_id": chat_id,
+                        "text": ranking_text
+                    },
+                    timeout=10
+                )
+
+        except Exception as e:
+            print("RANKING ERROR:", e)
+
+        elapsed = round(time.time() - start_time, 2)
+        print(f"PROCESS TIME: {elapsed}s")
+
+        return {"ok": True}
+
+    except Exception as e:
+        print("WEBHOOK ERROR:", e)
+
+        return {
+            "ok": True,
+            "error": str(e)
+        }

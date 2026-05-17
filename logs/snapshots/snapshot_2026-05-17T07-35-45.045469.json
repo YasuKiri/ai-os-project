@@ -1,0 +1,64 @@
+{
+  "timestamp": "2026-05-17T07:35:45.045469",
+  "mode": "os",
+  "user_text": "how are you?",
+  "reply": "I'm doing well, thank you! How can I assist you today?",
+  "memory_snapshot": "\n\n",
+  "evaluation": "success",
+  "meaning": {
+    "pain_level": 0.0,
+    "money_potential": 0.0,
+    "urgency": 0.0,
+    "category": "greeting",
+    "reason": "The user initiated a casual conversation without expressing any specific needs or issues."
+  },
+  "patterns": {},
+  "diff": {},
+  "logs": {
+    "success_logs": [
+      {
+        "text": "your reply is so fast.",
+        "reply": "Thank you! I'm here to assist you quickly. How can I help you today?",
+        "evaluation": "success",
+        "meaning": {
+          "pain_level": 0.0,
+          "money_potential": 0.0,
+          "urgency": 0.0,
+          "category": "customer_service",
+          "reason": "User is satisfied with the speed of response, indicating a positive interaction."
+        },
+        "llm_error": null,
+        "market_meta": {},
+        "mvp": null,
+        "repair_signal": {
+          "action": "boost_money",
+          "diff": 1.2
+        }
+      },
+      {
+        "text": "how are you?",
+        "reply": "I'm doing well, thank you! How can I assist you today?",
+        "evaluation": "success",
+        "meaning": {
+          "pain_level": 0.0,
+          "money_potential": 0.0,
+          "urgency": 0.0,
+          "category": "greeting",
+          "reason": "The user initiated a casual conversation without expressing any specific needs or issues."
+        },
+        "llm_error": null,
+        "market_meta": {},
+        "mvp": null,
+        "repair_signal": {
+          "action": "boost_money",
+          "diff": 1.2
+        }
+      }
+    ],
+    "failure_logs": []
+  },
+  "market_score": 0.0,
+  "final_score": 0.0,
+  "is_success_market": true,
+  "is_failure_market": false
+}

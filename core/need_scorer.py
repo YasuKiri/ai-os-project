@@ -1,119 +1,161 @@
-from collections import defaultdict
-import math
-from openai import OpenAI
+from typing import List, Dict, Any
 
 
 # =========================================================
-# ■ MEANING RELATEDNESS (LLM-FREE LIGHT VERSION)
+# ■ LIGHT FEATURE ENGINE（収益拡張版）
 # =========================================================
-def is_related(user_text: str, post_text: str) -> bool:
-    """
-    軽量意味判定（完全LLM化すると遅いのでハイブリッド）
-    """
+def extract_features(text: str):
 
-    user_text = user_text.lower()
-    post_text = post_text.lower()
+    t = text.lower()
 
-    # 最低限のシグナル
-    strong_signals = [
-        "ai", "ビジネス", "稼ぐ", "money", "startup",
-        "market", "automation", "tool"
+    pain_words = [
+        "problem", "issue", "struggle", "pain", "difficult",
+        "困った", "できない", "悩み", "エラー"
     ]
 
-    if any(s in user_text for s in strong_signals):
-        return True
+    money_words = [
+        "pay", "revenue", "money", "sales", "cost",
+        "有料", "課金", "収益", "売上"
+    ]
 
-    # キーワード重なり
-    user_words = set(user_text.split())
-    post_words = set(post_text.split())
+    urgency_words = [
+        "urgent", "now", "asap", "immediately",
+        "今すぐ", "急ぎ", "至急"
+    ]
 
-    overlap = user_words & post_words
+    friction_words = [
+        "manual", "time", "repetitive", "annoying",
+        "手作業", "時間がかかる", "面倒"
+    ]
 
-    return len(overlap) >= 1
+    engagement_words = [
+        "how", "why", "help", "need", "looking",
+        "助けて", "欲しい", "探している"
+    ]
+
+    willingness_words = [
+        "subscribe", "buy", "purchase", "fee",
+        "払う", "購入", "課金", "サブスク"
+    ]
+
+    frequency_words = [
+        "daily", "everyday", "often", "always",
+        "毎日", "頻繁", "いつも"
+    ]
+
+    market_fit_words = [
+        "scale", "market", "b2b", "automation",
+        "市場", "ビジネス", "自動化", "拡張"
+    ]
+
+    def score(words):
+        # 安定版スコア（暴走防止＋ノイズ耐性）
+        hits = sum(1 for w in words if w in t)
+        return min(hits * 0.3, 1.0)
+
+    return {
+        "pain": score(pain_words),
+        "money": score(money_words),
+        "urgency": score(urgency_words),
+        "friction": score(friction_words),
+        "engagement": score(engagement_words),
+
+        "willingness_to_pay": score(willingness_words),
+        "frequency": score(frequency_words),
+        "market_fit": score(market_fit_words),
+    }
 
 
 # =========================================================
-# ■ SCORE POSTS (MEANING-BASED VERSION)
+# ■ MAIN SCORER（安定化＋収益最適化）
 # =========================================================
-def score_posts(posts, analyzed_results=None, user_text=""):
-    if analyzed_results is None:
-        analyzed_results = []
-
-    clusters = defaultdict(list)
-
-    # =====================================================
-    # ① FILTER (意味ベース)
-    # =====================================================
-    filtered = []
-
-    for p in posts:
-        text = p.get("title", "") + " " + p.get("text", "")
-
-        if user_text and not is_related(user_text, text):
-            continue
-
-        filtered.append(p)
-
-    if not filtered:
-        filtered = posts[:10]
-
-    # =====================================================
-    # ② CLUSTER (簡易グルーピング)
-    # =====================================================
-    for p in filtered:
-        text = p.get("title", "") + " " + p.get("text", "")
-
-        key = " ".join(text.lower().split()[:3])  # 仮キー
-
-        clusters[key].append(p)
+def score_posts(
+    posts: List[Dict[str, Any]],
+    client=None,   # ★互換用（未使用・削除しない）
+    analyzed_results=None,
+    query: str = "",
+    diff: float = 1.0
+) -> List[Dict[str, Any]]:
 
     scored = []
 
-    # =====================================================
-    # ③ SCORE (意味スコア)
-    # =====================================================
-    for key, items in clusters.items():
+    for post in posts:
 
-        frequency = len(items)
+        if not isinstance(post, dict):
+            continue
 
-        # 出現頻度ベース
-        base_score = 1 - math.exp(-frequency * 0.35)
-
-        # デフォルト感情スコア
-        pain = 0.5
-        money = 0.5
-        urgency = 0.5
-
-        # analyze結果があれば使う
-        if analyzed_results:
-            pain = sum(a.get("meaning", {}).get("pain_level", 0.5)
-                       for a in analyzed_results) / len(analyzed_results)
-
-            money = sum(a.get("meaning", {}).get("money_potential", 0.5)
-                        for a in analyzed_results) / len(analyzed_results)
-
-            urgency = sum(a.get("meaning", {}).get("urgency", 0.5)
-                          for a in analyzed_results) / len(analyzed_results)
-
-        # =================================================
-        # ■ MEANING SCORE CORE
-        # =================================================
-        score = base_score * (
-            (pain ** 1.4) * 0.5 +
-            (money ** 1.3) * 0.3 +
-            (urgency ** 1.6) * 0.2
+        text = str(
+            post.get("text")
+            or post.get("title")
+            or ""
         )
 
+        if not text:
+            continue
+
+        features = extract_features(text)
+
+        numeric_engagement = (
+            float(post.get("upvotes", 0)) +
+            float(post.get("comments", 0)) * 2
+        ) * 0.01
+
+        # =====================================================
+        # ■ BASE SCORE（収益圧力モデル）
+        # =====================================================
+        base_score = (
+            features["pain"] * 2.5 +
+            features["money"] * 3.0 +
+            features["urgency"] * 2.0 +
+            features["friction"] * 1.5 +
+            features["engagement"] * 1.0 +
+
+            features["willingness_to_pay"] * 4.0 +
+            features["frequency"] * 2.5 +
+            features["market_fit"] * 3.5 +
+
+            numeric_engagement
+        )
+
+        # 安定化（負スコア防止）
+        base_score = max(base_score, 0.0)
+
+        # diff補正（市場圧力反映）
+        final_score = base_score * (1 + diff * 0.1)
+
         scored.append({
-            "cluster": key,
-            "score": round(score, 4),
-            "frequency": frequency,
-            "pain": round(pain, 3),
-            "money": round(money, 3),
-            "urgency": round(urgency, 3),
-            "raw_posts": items
+            "text": text,
+            "features": features,
+            "base_score": base_score,
+            "final_score": final_score,
+            "cluster": post.get("cluster", "unknown"),
+            "raw_posts": [post]
         })
 
-    scored.sort(key=lambda x: x["score"], reverse=True)
+    # ★安全ガード
+    if len(scored) == 0:
+        return []
+
+    # ソート（収益ランキング）
+    scored.sort(key=lambda x: x["final_score"], reverse=True)
 
     return scored
+
+
+# =========================================================
+# ■ DEBUG TOOL（Telegram表示にも使える）
+# =========================================================
+def explain_features(sample: Dict[str, Any]):
+
+    f = sample.get("features", {})
+
+    if not f:
+        return {
+            "top_signal": None,
+            "features": {}
+        }
+
+    return {
+        "top_signal": max(f.items(), key=lambda x: x[1]),
+        "features": f
+    }

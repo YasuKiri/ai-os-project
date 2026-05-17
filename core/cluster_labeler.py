@@ -1,57 +1,79 @@
-from openai import OpenAI
+from typing import List, Dict, Any
+import re
 
 
 # =========================================================
-# ■ LLM CLUSTER LABELER（市場名生成）
+# ■ RULE-BASED FALLBACK LABELER
 # =========================================================
-def label_cluster(client: OpenAI, posts: list) -> str:
-    """
-    複数投稿から「市場名（クラスタラベル）」を生成する
-    """
+def rule_based_label(posts: List[str]) -> str:
 
-    if not posts:
-        return "unknown_market"
+    text = " ".join(posts).lower()
 
-    # ---- テキスト圧縮（軽量化） ----
-    sample_texts = []
-    for p in posts[:5]:
-        title = p.get("title", "")
-        text = p.get("text", "")
-        sample_texts.append(f"{title} {text}")
+    rules = [
+        ("AI automation", ["automation", "workflow", "自動化"]),
+        ("Customer support", ["support", "help", "問い合わせ"]),
+        ("Invoice / Finance", ["invoice", "payment", "請求", "支払い"]),
+        ("Content creation", ["content", "video", "writing", "記事"]),
+        ("Developer tools", ["api", "code", "bug", "error"])
+    ]
 
-    joined = "\n".join(sample_texts)
+    for label, keywords in rules:
+        if any(k in text for k in keywords):
+            return label
 
-    prompt = f"""
-あなたはマーケットアナリストです。
+    return "General market"
 
-以下の投稿群から「共通する市場テーマ」を1つだけ短く命名してください。
 
-ルール:
-- 3〜6単語
-- 英語で簡潔に
-- 抽象ではなく具体市場
-- 例: "AI job automation tools", "SaaS pricing tools", "freelancer income tools"
-
-投稿:
-{joined}
-
-出力は市場名だけ。
-"""
+# =========================================================
+# ■ MAIN LLM LABELER (SAFE WRAPPER)
+# =========================================================
+def label_cluster(client, raw_posts: List[Dict[str, Any]]) -> str:
 
     try:
-        res = client.chat.completions.create(
+        texts = [
+            p.get("text", "") if isinstance(p, dict) else str(p)
+            for p in raw_posts
+        ]
+
+        prompt = f"""
+You are a market analyst.
+
+Cluster these posts into ONE clear business market name.
+
+Rules:
+- must be specific
+- must describe buyer pain
+- max 8 words
+
+Posts:
+{texts[:10]}
+"""
+
+        response = client.chat.completions.create(
             model="gpt-4o-mini",
             messages=[
-                {"role": "system", "content": "You are a precise market analyst."},
+                {"role": "system", "content": "You are a strict market labeling AI."},
                 {"role": "user", "content": prompt}
             ],
-            temperature=0.2
+            timeout=10
         )
 
-        label = res.choices[0].message.content.strip()
+        label = response.choices[0].message.content.strip()
+
+        if not label:
+            raise ValueError("Empty label")
 
         return label
 
     except Exception as e:
-        print("[CLUSTER LABEL ERROR]", e)
-        return "unknown_market"
+        print("[CLUSTER LABEL FALLBACK]", e)
+
+        # =====================================================
+        # ■ FALLBACK LAYER
+        # =====================================================
+        try:
+            return rule_based_label(
+                [p.get("text", "") for p in raw_posts]
+            )
+        except Exception:
+            return "Unknown market"

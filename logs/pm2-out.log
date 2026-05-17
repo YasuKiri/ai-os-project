@@ -1,0 +1,271 @@
+2026-05-16 11:20:03: [OK] processed in 1.91s
+2026-05-16 11:20:03: INFO:     91.108.5.68:0 - "POST /webhook HTTP/1.0" 200 OK
+2026-05-16 11:20:05: [OK] processed in 1.19s
+2026-05-16 11:20:05: INFO:     91.108.5.68:0 - "POST /webhook HTTP/1.0" 200 OK
+2026-05-16 13:03:51: [OK] processed in 14.03s
+2026-05-16 13:03:51: INFO:     91.108.5.68:0 - "POST /webhook HTTP/1.0" 200 OK
+2026-05-16 13:32:53: [OK] processed in 11.07s
+2026-05-16 13:32:53: INFO:     91.108.5.68:0 - "POST /webhook HTTP/1.0" 200 OK
+2026-05-16 13:47:56: [OK] processed in 17.23s
+2026-05-16 13:47:56: INFO:     91.108.5.68:0 - "POST /webhook HTTP/1.0" 200 OK
+2026-05-16 14:10:56: [OK] processed in 73.73s
+2026-05-16 14:10:56: INFO:     91.108.5.68:0 - "POST /webhook HTTP/1.0" 200 OK
+2026-05-16 14:12:07: [OK] processed in 70.33s
+2026-05-16 14:12:07: INFO:     91.108.5.68:0 - "POST /webhook HTTP/1.0" 200 OK
+2026-05-16 14:13:17: [OK] processed in 70.6s
+2026-05-16 14:13:17: INFO:     91.108.5.68:0 - "POST /webhook HTTP/1.0" 200 OK
+2026-05-16 14:14:21: [OK] processed in 63.37s
+2026-05-16 14:14:21: INFO:     91.108.5.68:0 - "POST /webhook HTTP/1.0" 200 OK
+2026-05-16 14:15:29: [OK] processed in 68.11s
+2026-05-16 14:15:29: INFO:     91.108.5.68:0 - "POST /webhook HTTP/1.0" 200 OK
+2026-05-16 14:16:23: [OK] processed in 54.58s
+2026-05-16 14:16:23: INFO:     91.108.5.68:0 - "POST /webhook HTTP/1.0" 200 OK
+2026-05-16 14:17:54: [OK] processed in 69.71s
+2026-05-16 14:17:54: INFO:     91.108.5.68:0 - "POST /webhook HTTP/1.0" 200 OK
+2026-05-16 14:19:54: [OK] processed in 65.19s
+2026-05-16 14:19:54: INFO:     91.108.5.68:0 - "POST /webhook HTTP/1.0" 200 OK
+2026-05-16 14:22:35: [OK] processed in 67.56s
+2026-05-16 14:22:35: INFO:     91.108.5.68:0 - "POST /webhook HTTP/1.0" 200 OK
+2026-05-16 14:24:55: [OK] processed in 61.58s
+2026-05-16 14:24:55: 
+2026-05-16 14:24:55: INFO:     91.108.5.68:0 - "POST /webhook HTTP/1.0" 200 OK
+2026-05-16 14:27:36: [OK] processed in 82.45s
+2026-05-16 14:27:36: INFO:     91.108.5.68:0 - "POST /webhook HTTP/1.0" 200 OK
+2026-05-16 14:29:30: [OK] processed in 66.46s
+2026-05-16 14:29:30: 
+2026-05-16 14:29:30: INFO:     91.108.5.68:0 - "POST /webhook HTTP/1.0" 200 OK
+2026-05-16 14:32:25: [OK] processed in 76.73s
+2026-05-16 14:32:25: INFO:     91.108.5.68:0 - "POST /webhook HTTP/1.0" 200 OK
+2026-05-16 14:35:10: [OK] processed in 69.91s
+2026-05-16 14:35:10: INFO:     91.108.5.68:0 - "POST /webhook HTTP/1.0" 200 OK
+2026-05-16 14:37:52: [OK] processed in 83.23s
+2026-05-16 14:37:52: INFO:     91.108.5.68:0 - "POST /webhook HTTP/1.0" 200 OK
+2026-05-16 14:40:33: [META ERROR] 'list' object has no attribute 'get'
+2026-05-16 14:40:33: [OK] processed in 71.0s
+2026-05-16 14:40:33: INFO:     91.108.5.68:0 - "POST /webhook HTTP/1.0" 200 OK
+2026-05-16 14:43:01: [META ERROR] 'list' object has no attribute 'get'
+2026-05-16 14:43:02: [OK] processed in 86.3s
+2026-05-16 14:43:02: INFO:     91.108.5.68:0 - "POST /webhook HTTP/1.0" 200 OK
+2026-05-16 14:45:33: [META ERROR]
+2026-05-16 14:45:33:  'list' object has no attribute 'get'
+2026-05-16 14:45:33: [OK] processed in 67.87s
+2026-05-16 14:45:33: INFO:     91.108.5.68:0 - "POST /webhook HTTP/1.0" 200 OK
+2026-05-16 14:47:55: [META ERROR] 'list' object has no attribute 'get'
+2026-05-16 14:47:55: [OK] processed in 73.91s
+2026-05-16 14:47:55: INFO:     91.108.5.68:0 - "POST /webhook HTTP/1.0" 200 OK
+2026-05-16 14:50:11: [META ERROR] 'list' object has no attribute 'get'
+2026-05-16 14:50:12: [OK] processed in 68.49s
+2026-05-16 14:50:12: INFO:     91.108.5.68:0 - "POST /webhook HTTP/1.0" 200 OK
+2026-05-16 14:53:05: [META ERROR] 'list' object has no attribute 'get'
+2026-05-16 14:53:06: [OK] processed in 70.41s
+2026-05-16 14:53:06: INFO:     91.108.5.68:0 - "POST /webhook HTTP/1.0" 200 OK
+2026-05-16 14:56:12: [META ERROR] 'list' object has no attribute 'get'
+2026-05-16 14:56:12: [OK] processed in 87.94s
+2026-05-16 14:56:12: INFO:     91.108.5.68:0 - "POST /webhook HTTP/1.0" 200 OK
+2026-05-16 14:57:55: [META ERROR] 'list' object has no attribute 'get'
+2026-05-16 14:57:56: [OK] processed in 71.11s
+2026-05-16 14:57:56: INFO:     91.108.5.68:0 - "POST /webhook HTTP/1.0" 200 OK
+2026-05-16 15:01:08: [META ERROR] 'list' object has no attribute 'get'
+2026-05-16 15:01:09: [OK] processed in 85.51s
+2026-05-16 15:01:09: INFO:     91.108.5.68:0 - "POST /webhook HTTP/1.0" 200 OK
+2026-05-16 15:05:32: [OK] processed in 92.62s
+2026-05-16 15:05:32: INFO:     91.108.5.68:0 - "POST /webhook HTTP/1.0" 200 OK
+2026-05-16 15:08:12: [OK] processed in 77.4s
+2026-05-16 15:08:12: INFO:     91.108.5.68:0 - "POST /webhook HTTP/1.0" 200 OK
+2026-05-16 15:10:34: [OK] processed in 65.53s
+2026-05-16 15:10:34: INFO:     91.108.5.68:0 - "POST /webhook HTTP/1.0" 200 OK
+2026-05-16 15:13:19: [OK] processed in 77.97s
+2026-05-16 15:13:19: INFO:     91.108.5.68:0 - "POST /webhook HTTP/1.0" 200 OK
+2026-05-16 15:15:40: [OK] processed in 66.05s
+2026-05-16 15:15:40: INFO:     91.108.5.68:0 - "POST /webhook HTTP/1.0" 200 OK
+2026-05-16 15:17:52: [OK] processed in 70.87s
+2026-05-16 15:17:52: INFO:     91.108.5.68:0 - "POST /webhook HTTP/1.0" 200 OK
+2026-05-16 15:20:23: [OK] processed in 83.34s
+2026-05-16 15:20:23: INFO:     91.108.5.68:0 - "POST /webhook HTTP/1.0" 200 OK
+2026-05-16 15:22:45: [OK] processed in 82.65s
+2026-05-16 15:22:45: INFO:     91.108.5.68:0 - "POST /webhook HTTP/1.0" 200 OK
+2026-05-16 15:24:42: [OK] processed in 75.36s
+2026-05-16 15:24:42: INFO:     91.108.5.68:0 - "POST /webhook HTTP/1.0" 200 OK
+2026-05-16 15:27:30: [OK] processed in 68.07s
+2026-05-16 15:27:30: INFO:     91.108.5.68:0 - "POST /webhook HTTP/1.0" 200 OK
+2026-05-16 15:29:59: [OK] processed in 76.36s
+2026-05-16 15:29:59: INFO:     91.108.5.68:0 - "POST /webhook HTTP/1.0" 200 OK
+2026-05-16 15:32:13: [OK] processed in 72.04s
+2026-05-16 15:32:13: INFO:     91.108.5.68:0 - "POST /webhook HTTP/1.0" 200 OK
+2026-05-16 15:34:22: [OK] processed in 79.1s
+2026-05-16 15:34:22: INFO:     91.108.5.68:0 - "POST /webhook HTTP/1.0" 200 OK
+2026-05-16 15:37:01: [OK] processed in 79.85s
+2026-05-16 15:37:01: INFO:     91.108.5.68:0 - "POST /webhook HTTP/1.0" 200 OK
+2026-05-16 15:39:23: [OK] processed in 58.98s
+2026-05-16 15:39:23: INFO:     91.108.5.68:0 - "POST /webhook HTTP/1.0" 200 OK
+2026-05-16 15:40:30: [OK] processed in 66.58s
+2026-05-16 15:40:30: INFO:     91.108.5.68:0 - "POST /webhook HTTP/1.0" 200 OK
+2026-05-16 15:42:01: [OK] processed in 91.67s
+2026-05-16 15:42:01: INFO:     91.108.5.68:0 - "POST /webhook HTTP/1.0" 200 OK
+2026-05-16 15:43:18: [OK] processed in 76.44s
+2026-05-16 15:43:18: INFO:     91.108.5.68:0 - "POST /webhook HTTP/1.0" 200 OK
+2026-05-16 15:44:29: [OK] processed in 71.49s
+2026-05-16 15:44:29: INFO:     91.108.5.68:0 - "POST /webhook HTTP/1.0" 200 OK
+2026-05-16 15:45:34: [OK] processed in 65.23s
+2026-05-16 15:45:34: INFO:     91.108.5.68:0 - "POST /webhook HTTP/1.0" 200 OK
+2026-05-16 15:46:38: [OK] processed in 63.32s
+2026-05-16 15:46:38: INFO:     91.108.5.68:0 - "POST /webhook HTTP/1.0" 200 OK
+2026-05-16 15:47:55: [OK] processed in 76.72s
+2026-05-16 15:47:55: INFO:     91.108.5.68:0 - "POST /webhook HTTP/1.0" 200 OK
+2026-05-16 15:49:38: [OK] processed in 68.17s
+2026-05-16 15:49:38: INFO:     91.108.5.68:0 - "POST /webhook HTTP/1.0" 200 OK
+2026-05-16 15:52:10: [OK] processed in 78.08s
+2026-05-16 15:52:10: 
+2026-05-16 15:52:10: INFO:     91.108.5.68:0 - "POST /webhook HTTP/1.0" 200 OK
+2026-05-16 15:54:18: [OK] processed in 69.57s
+2026-05-16 15:54:18: INFO:     91.108.5.68:0 - "POST /webhook HTTP/1.0" 200 OK
+2026-05-16 15:56:20: [OK] processed in 62.39s
+2026-05-16 15:56:20: INFO:     91.108.5.68:0 - "POST /webhook HTTP/1.0" 200 OK
+2026-05-16 15:59:04: [OK] processed in 75.93s
+2026-05-16 15:59:04: INFO:     91.108.5.68:0 - "POST /webhook HTTP/1.0" 200 OK
+2026-05-16 16:02:05: [OK] processed in 95.19s
+2026-05-16 16:02:05: INFO:     91.108.5.68:0 - "POST /webhook HTTP/1.0" 200 OK
+2026-05-16 16:04:31: [OK] processed in 97.29s
+2026-05-16 16:04:31: INFO:     91.108.5.68:0 - "POST /webhook HTTP/1.0" 200 OK
+2026-05-16 16:06:48: [OK] processed in 98.05s
+2026-05-16 16:06:48: INFO:     91.108.5.68:0 - "POST /webhook HTTP/1.0" 200 OK
+2026-05-16 16:08:51: [OK] processed in 69.32s
+2026-05-16 16:08:51: INFO:     91.108.5.68:0 - "POST /webhook HTTP/1.0" 200 OK
+2026-05-16 16:11:43: [OK] processed in 66.63s
+2026-05-16 16:11:43: INFO:     91.108.5.68:0 - "POST /webhook HTTP/1.0" 200 OK
+2026-05-16 16:14:19: [OK] processed in 72.35s
+2026-05-16 16:14:19: INFO:     91.108.5.68:0 - "POST /webhook HTTP/1.0" 200 OK
+2026-05-16 16:16:38: [OK] processed in 82.25s
+2026-05-16 16:16:38: INFO:     91.108.5.68:0 - "POST /webhook HTTP/1.0" 200 OK
+2026-05-16 16:19:24: [OK] processed in 97.76s
+2026-05-16 16:19:24: INFO:     91.108.5.68:0 - "POST /webhook HTTP/1.0" 200 OK
+2026-05-16 16:21:55: [OK] processed in 91.44s
+2026-05-16 16:21:55: INFO:     91.108.5.68:0 - "POST /webhook HTTP/1.0" 200 OK
+2026-05-16 16:23:54: [OK] processed in 69.26s
+2026-05-16 16:23:54: INFO:     91.108.5.68:0 - "POST /webhook HTTP/1.0" 200 OK
+2026-05-16 16:26:54: [OK] processed in 74.41s
+2026-05-16 16:26:54: INFO:     91.108.5.68:0 - "POST /webhook HTTP/1.0" 200 OK
+2026-05-16 16:29:47: [OK] processed in 73.36s
+2026-05-16 16:29:47: INFO:     91.108.5.68:0 - "POST /webhook HTTP/1.0" 200 OK
+2026-05-16 16:32:15: [OK] processed in 92.63s
+2026-05-16 16:32:15: INFO:     91.108.5.68:0 - "POST /webhook HTTP/1.0" 200 OK
+2026-05-16 16:35:32: [OK] processed in 117.48s
+2026-05-16 16:35:32: INFO:     91.108.5.68:0 - "POST /webhook HTTP/1.0" 200 OK
+2026-05-16 16:37:53: [OK] processed in 91.55s
+2026-05-16 16:37:53: INFO:     91.108.5.68:0 - "POST /webhook HTTP/1.0" 200 OK
+2026-05-16 16:40:43: [OK] processed in 84.45s
+2026-05-16 16:40:43: INFO:     91.108.5.68:0 - "POST /webhook HTTP/1.0" 200 OK
+2026-05-16 16:42:45: [OK] processed in 84.2s
+2026-05-16 16:42:45: INFO:     91.108.5.68:0 - "POST /webhook HTTP/1.0" 200 OK
+2026-05-16 16:45:28: [OK] processed in 69.23s
+2026-05-16 16:45:28: INFO:     91.108.5.68:0 - "POST /webhook HTTP/1.0" 200 OK
+2026-05-16 16:47:20: [OK] processed in 60.06s
+2026-05-16 16:47:20: INFO:     91.108.5.68:0 - "POST /webhook HTTP/1.0" 200 OK
+2026-05-16 16:49:58: [OK] processed in 76.23s
+2026-05-16 16:49:58: INFO:     91.108.5.68:0 - "POST /webhook HTTP/1.0" 200 OK
+2026-05-16 16:52:54: [OK] processed in 77.33s
+2026-05-16 16:52:54: INFO:     91.108.5.68:0 - "POST /webhook HTTP/1.0" 200 OK
+2026-05-16 16:55:02: [OK] processed in 68.22s
+2026-05-16 16:55:02: INFO:     91.108.5.68:0 - "POST /webhook HTTP/1.0" 200 OK
+2026-05-16 16:57:10: [OK] processed in 61.81s
+2026-05-16 16:57:10: INFO:     91.108.5.68:0 - "POST /webhook HTTP/1.0" 200 OK
+2026-05-16 17:00:28: [OK] processed in 80.09s
+2026-05-16 17:00:28: INFO:     91.108.5.68:0 - "POST /webhook HTTP/1.0" 200 OK
+2026-05-16 17:02:53: [OK] processed in 70.95s
+2026-05-16 17:02:53: INFO:     91.108.5.68:0 - "POST /webhook HTTP/1.0" 200 OK
+2026-05-16 17:06:01: [OK] processed in 89.1s
+2026-05-16 17:06:01: INFO:     91.108.5.68:0 - "POST /webhook HTTP/1.0" 200 OK
+2026-05-16 17:08:43: [OK] processed in 84.86s
+2026-05-16 17:08:43: INFO:     91.108.5.68:0 - "POST /webhook HTTP/1.0" 200 OK
+2026-05-16 17:11:27: [OK] processed in 72.2s
+2026-05-16 17:11:27: INFO:     91.108.5.68:0 - "POST /webhook HTTP/1.0" 200 OK
+2026-05-16 17:14:36: [OK] processed in 90.95s
+2026-05-16 17:14:36: INFO:     91.108.5.68:0 - "POST /webhook HTTP/1.0" 200 OK
+2026-05-16 17:16:41: [OK] processed in 86.36s
+2026-05-16 17:16:41: INFO:     91.108.5.68:0 - "POST /webhook HTTP/1.0" 200 OK
+2026-05-16 17:18:41: [OK] processed in 68.51s
+2026-05-16 17:18:41: INFO:     91.108.5.68:0 - "POST /webhook HTTP/1.0" 200 OK
+2026-05-16 17:21:50: [OK] processed in 77.42s
+2026-05-16 17:21:50: INFO:     91.108.5.68:0 - "POST /webhook HTTP/1.0" 200 OK
+2026-05-16 17:23:56: [OK] processed in 78.15s
+2026-05-16 17:23:56: INFO:     91.108.5.68:0 - "POST /webhook HTTP/1.0" 200 OK
+2026-05-16 17:26:01: [OK] processed in 67.74s
+2026-05-16 17:26:01: INFO:     91.108.5.68:0 - "POST /webhook HTTP/1.0" 200 OK
+2026-05-16 17:28:46: [OK] processed in 74.41s
+2026-05-16 17:28:46: INFO:     91.108.5.68:0 - "POST /webhook HTTP/1.0" 200 OK
+2026-05-16 17:31:07: [OK] processed in 70.04s
+2026-05-16 17:31:07: INFO:     91.108.5.68:0 - "POST /webhook HTTP/1.0" 200 OK
+2026-05-16 17:34:00: [OK] processed in 74.28s
+2026-05-16 17:34:00: INFO:     91.108.5.68:0 - "POST /webhook HTTP/1.0" 200 OK
+2026-05-16 17:36:37: [OK] processed in 72.47s
+2026-05-16 17:36:37: INFO:     91.108.5.68:0 - "POST /webhook HTTP/1.0" 200 OK
+2026-05-16 17:38:52: [OK] processed in 59.58s
+2026-05-16 17:38:52: INFO:     91.108.5.68:0 - "POST /webhook HTTP/1.0" 200 OK
+2026-05-16 17:41:15: [OK] processed in 71.33s
+2026-05-16 17:41:15: INFO:     91.108.5.68:0 - "POST /webhook HTTP/1.0" 200 OK
+2026-05-16 17:42:57: [OK] processed in 52.32s
+2026-05-16 17:42:57: INFO:     91.108.5.68:0 - "POST /webhook HTTP/1.0" 200 OK
+2026-05-16 17:43:02: [OK] processed in 4.6s
+2026-05-16 17:43:02: INFO:     91.108.5.68:0 - "POST /webhook HTTP/1.0" 200 OK
+2026-05-16 20:00:33: INFO:     27.113.95.193:56749 - "GET / HTTP/1.0" 404 Not Found
+2026-05-16 22:50:53: INFO:     91.108.5.68:0 - "POST /webhook HTTP/1.1" 200 OK
+2026-05-16 22:53:04: INFO:     91.108.5.68:0 - "POST /webhook HTTP/1.1" 200 OK
+2026-05-16 22:54:09: INFO:     91.108.5.68:0 - "POST /webhook HTTP/1.1" 200 OK
+2026-05-16 23:06:40: INFO:     91.108.5.68:0 - "POST /webhook HTTP/1.1" 200 OK
+2026-05-16 23:09:27: INFO:     91.108.5.68:0 - "POST /webhook HTTP/1.1" 200 OK
+2026-05-16 23:12:05: INFO:     91.108.5.68:0 - "POST /webhook HTTP/1.1" 200 OK
+2026-05-16 23:14:06: INFO:     91.108.5.68:0 - "POST /webhook HTTP/1.1" 200 OK
+2026-05-16 23:16:56: [SEND_TELEGRAM] 副業で困っている人の悩みには、以下のようなものがあります。
+2026-05-16 23:16:56: 
+2026-05-16 23:16:56: 1. 時間管理の難しさ: 本業と副業の両立が難しく、時間が足りないと感じることが多い。
+2026-05-16 23:16:56: 2. 収入
+2026-05-16 23:16:56: [SEND_TELEGRAM] 📊 儲かる市場ランキング
+2026-05-16 23:16:56: 
+2026-05-16 23:16:56: 1. Frustrated? Here's What's Really Going On | Psych 
+2026-05-16 23:16:56: score: 2.54
+2026-05-16 23:16:56: 
+2026-05-16 23:16:57: INFO:     91.108.5.68:0 - "POST /webhook HTTP/1.1" 200 OK
+2026-05-16 23:19:06: [SEND_TELEGRAM] 副業で困っている人の悩みには、以下のようなものがあります：
+2026-05-16 23:19:06: 
+2026-05-16 23:19:06: 1. 時間管理の難しさ：本業と副業の両立が難しく、時間が足りないと感じること。
+2026-05-16 23:19:06: 2. 収入の不安定
+2026-05-16 23:19:07: [SEND_TELEGRAM] 📊 儲かる市場ランキング
+2026-05-16 23:19:07: 
+2026-05-16 23:19:07: 1. alinamin.jp/tired/cannot-focus.html また、気分が落ち込んでいたり
+2026-05-16 23:19:07: score: 1.69
+2026-05-16 23:19:07: 
+2026-05-16 23:19:07: INFO:     91.108.5.68:0 - "POST /webhook HTTP/1.1" 200 OK
+2026-05-16 23:24:11: [OK] processed in 71.8s / message_id=9293
+2026-05-16 23:24:11: INFO:     91.108.5.68:0 - "POST /webhook HTTP/1.1" 200 OK
+2026-05-16 23:25:33: [DUPLICATE BLOCKED BY MESSAGE_ID] 9293
+2026-05-16 23:25:33: INFO:     91.108.5.68:0 - "POST /webhook HTTP/1.1" 200 OK
+2026-05-16 23:25:39: [OK] processed in 6.42s / message_id=9306
+2026-05-16 23:25:39: INFO:     91.108.5.68:0 - "POST /webhook HTTP/1.1" 200 OK
+2026-05-16 23:39:34: [SEND_TELEGRAM] 犬は日本語で「いぬ」と読み、一般的に家庭で飼われるペットとして知られています。犬は忠実で、さまざまな種類やサイズがあります。何か特定の情報が必要ですか？
+2026-05-16 23:39:35: [OK] processed in 6.56s / message_id=9312
+2026-05-16 23:39:35: INFO:     91.108.5.68:0 - "POST /webhook HTTP/1.1" 200 OK
+2026-05-17 00:28:44: [SEND_TELEGRAM] 副業を始めたいけど動けないという方には、まずは小さなステップから始めることをお勧めします。例えば、自宅でできるオンラインの仕事や、趣味を活かした副業を考えてみると良いでしょう。また、時間を決めて少しずつ取り組むことで、徐々に慣れていくことが
+2026-05-17 00:28:44: [OK] processed in 65.53s / message_id=9314
+2026-05-17 00:28:44: INFO:     91.108.5.68:0 - "POST /webhook HTTP/1.1" 200 OK
+2026-05-17 00:28:44: [BLOCKED MESSAGE_ID DUP] 9314
+2026-05-17 00:28:44: INFO:     91.108.5.68:0 - "POST /webhook HTTP/1.1" 200 OK
+2026-05-17 00:29:10: [SEND_TELEGRAM] 在宅で月1万円を稼ぐ方法はいくつかあります。例えば、以下のような選択肢があります。
+2026-05-17 00:29:10: 
+2026-05-17 00:29:10: 1. **フリーランスの仕事**: ライティングやデザイン、プログラミングなど、自分のスキルを活かして仕事を受けることができます。
+2026-05-17 00:29:10: 
+2026-05-17 00:29:10: 2. **ネットショ
+2026-05-17 00:29:10: [OK] processed in 12.99s / message_id=9316
+2026-05-17 00:29:10: INFO:     91.108.5.68:0 - "POST /webhook HTTP/1.1" 200 OK
+2026-05-17 00:29:28: [SEND_TELEGRAM] 副収入を得るために、時間がない場合でもできる方法はいくつかあります。例えば、在宅でできるオンラインの仕事や、スキルを活かしたフリーランスの仕事などがあります。また、投資や資産運用も考慮する価値があります。具体的に興味のある分野やスキルがあれ
+2026-05-17 00:29:29: [OK] processed in 5.27s / message_id=9318
+2026-05-17 00:29:29: INFO:     91.108.5.68:0 - "POST /webhook HTTP/1.1" 200 OK
+2026-05-17 06:15:09: [SEND_TELEGRAM] こんにちは！今日はどんなアイデアを探していますか？
+2026-05-17 06:15:09: INFO:     91.108.5.68:0 - "POST /webhook HTTP/1.1" 200 OK
+2026-05-17 07:00:55: [SEND_TELEGRAM] こんにちは！今日はどんなアイデアを探していますか？
+2026-05-17 07:00:55: INFO:     91.108.5.68:0 - "POST /webhook HTTP/1.1" 200 OK
+2026-05-17 07:01:23: [SEND_TELEGRAM] Thank you! I'm here to assist you quickly. How can I help you today?
+2026-05-17 07:01:24: [OK] processed in 8.07s / message_id=9324
+2026-05-17 07:01:24: INFO:     91.108.5.68:0 - "POST /webhook HTTP/1.1" 200 OK
+2026-05-17 07:35:45: [SEND_TELEGRAM] I'm doing well, thank you! How can I assist you today?
+2026-05-17 07:35:45: [OK] processed in 5.92s / message_id=9326
+2026-05-17 07:35:45: INFO:     91.108.5.68:0 - "POST /webhook HTTP/1.1" 200 OK

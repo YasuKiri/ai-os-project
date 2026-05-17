@@ -1,0 +1,15 @@
+{
+  "timestamp": "2026-05-15T00:30:04.104494",
+  "mode": "os",
+  "user_text": "市場分析して。儲かるAIビジネス候補をランキング形式で教えて",
+  "reply": "一時的なエラーが発生しました。少し時間をおいてもう一度送ってください。",
+  "memory_snapshot": "IDENTITY:\n\n\nOPERATIONAL:\n\n\nEPISODIC:\n",
+  "evaluation": "failure",
+  "meaning": {},
+  "patterns": {},
+  "diff": {},
+  "logs": {
+    "success_logs": [],
+    "failure_logs": []
+  }
+}

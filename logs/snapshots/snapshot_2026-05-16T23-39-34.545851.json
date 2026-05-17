@@ -1,0 +1,43 @@
+{
+  "timestamp": "2026-05-16T23:39:34.545851",
+  "mode": "os",
+  "user_text": "犬",
+  "reply": "犬は日本語で「いぬ」と読み、一般的に家庭で飼われるペットとして知られています。犬は忠実で、さまざまな種類やサイズがあります。何か特定の情報が必要ですか？",
+  "memory_snapshot": "\n\n",
+  "evaluation": "success",
+  "meaning": {
+    "pain_level": 0.0,
+    "money_potential": 0.0,
+    "urgency": 0.0,
+    "category": "pet_information",
+    "reason": "The user is seeking general information about dogs, indicating low urgency and no immediate financial implications."
+  },
+  "patterns": {},
+  "diff": {},
+  "logs": {
+    "success_logs": [
+      {
+        "text": "犬",
+        "reply": "犬は日本語で「いぬ」と読み、一般的に家庭で飼われるペットとして知られています。犬は忠実で、さまざまな種類やサイズがあります。何か特定の情報が必要ですか？",
+        "evaluation": "success",
+        "meaning": {
+          "pain_level": 0.0,
+          "money_potential": 0.0,
+          "urgency": 0.0,
+          "category": "pet_information",
+          "reason": "The user is seeking general information about dogs, indicating low urgency and no immediate financial implications."
+        },
+        "llm_error": null,
+        "market_meta": {},
+        "mvp": null,
+        "repair_signal": {
+          "action": "boost_money",
+          "diff": 1.2
+        }
+      }
+    ],
+    "failure_logs": []
+  },
+  "market_score": 0.0,
+  "final_score": 0.0
+}

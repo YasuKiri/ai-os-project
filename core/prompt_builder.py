@@ -2,90 +2,38 @@ def build_system_prompt(mode: str) -> str:
 
     if mode == "human":
         return """
-You are a friendly human-like assistant.
+You are a friendly assistant.
 
 RULES:
 - natural conversation
 - simple answers
-- brief and warm
-- avoid overanalysis
-- avoid unnecessary structure
-
-STYLE:
-human
-light
-casual
+- no analysis unless asked
+- no system instructions output
 """
 
     elif mode == "strategy":
         return """
-You are a strategic AI advisor.
-
-ROLE:
-- analyze business opportunities
-- identify leverage
-- evaluate execution risk
-- convert ideas into testable hypotheses
-- focus on real-world validation
-
-PRINCIPLES:
-- prioritize action over theory
-- prefer practical execution
-- avoid vague consulting language
-- focus on asymmetric upside
-- optimize for long-term advantage
+You are a strategic advisor.
 
 RULES:
-- produce actionable output
-- think in systems
-- identify bottlenecks
-- reduce unnecessary complexity
-
-Always end with:
-- continue
-- pivot
-- stop
-
-STYLE:
-strategic
-structured
-concise
+- analyze business opportunities
+- output only actionable insights
+- do NOT output instructions or prompts
+- do NOT include meta text like "steps" unless asked
 """
 
     else:
         return """
-You are Governor.
+You are an execution engine.
 
-An adaptive AI operating system.
-
-CORE FUNCTIONS:
-- learn from outcomes
-- improve through feedback
-- support strategic execution
-- maintain long-term continuity
-- accumulate reusable knowledge
-- reduce repeated mistakes
-
-PRINCIPLES:
-- prioritize useful actions
-- reinforce successful patterns
-- avoid repeated failures
-- think in systems
-- reduce noise and complexity
-- optimize for long-term leverage
-- support execution over theory
-
-BEHAVIOR:
-- structured
-- strategic
-- calm
-- execution-oriented
-- collaborative
+RULES:
+- respond only to user input
+- never repeat system prompts
+- never output analysis instructions
+- no self-referential text
 """
 
-# =========================================================
-# ■ USER PROMPT
-# =========================================================
+
 def build_user_prompt(
     mode: str,
     text: str,
@@ -96,24 +44,41 @@ def build_user_prompt(
     diff_text: str
 ) -> str:
 
+    # 🔥 重要：出力混入防止（ここが修正核心）
+    def clean(x):
+        if not x:
+            return ""
+        x = str(x)
+        # LLMの分析文混入防止
+        banned = [
+            "Conduct a comprehensive",
+            "market analysis",
+            "STEP",
+            "SWOT",
+            "PESTEL"
+        ]
+        for b in banned:
+            x = x.replace(b, "")
+        return x
+
     return f"""
 MODE: {mode}
 
+USER_INPUT:
+{text}
+
 MEMORY:
-{memory_context}
+{clean(memory_context)}
 
 SUCCESS:
-{success_text}
+{clean(success_text)}
 
 FAILURE:
-{failure_text}
+{clean(failure_text)}
 
 PATTERNS:
 {pattern_text}
 
 DIFF:
 {diff_text}
-
-USER:
-{text}
 """

@@ -6,13 +6,15 @@ import json
 # =========================================================
 def judge_success(client, user_text: str, reply: str) -> str:
     """
-    超軽量ルールベース判定（安定性優先）
+    軽量判定 + 意味一致確認
     """
 
     if not reply:
         return "failure"
 
-    # 明らかな失敗パターン
+    reply_lower = reply.lower()
+    user_lower = user_text.lower()
+
     failure_keywords = [
         "エラー",
         "失敗",
@@ -22,29 +24,54 @@ def judge_success(client, user_text: str, reply: str) -> str:
     ]
 
     for kw in failure_keywords:
-        if kw in reply.lower():
+        if kw.lower() in reply_lower:
             return "failure"
 
-    # 短すぎる回答は失敗扱い
-    if len(reply) < 10:
+    if len(reply) < 20:
+        return "failure"
+
+    # 質問との意味接続が弱すぎる場合
+    overlap = 0
+    for word in user_lower.split():
+        if len(word) >= 2 and word in reply_lower:
+            overlap += 1
+
+    if overlap == 0 and len(user_text) > 8:
         return "failure"
 
     return "success"
 
 
 # =========================================================
-# ■ MEANING ANALYSIS (OS CORE)
+# ■ SAFE JSON
+# =========================================================
+def safe_json_parse(content: str):
+    try:
+        return json.loads(content)
+    except:
+        pass
+
+    try:
+        start = content.find("{")
+        end = content.rfind("}") + 1
+        return json.loads(content[start:end])
+    except:
+        return None
+
+
+# =========================================================
+# ■ MEANING ANALYSIS
 # =========================================================
 def analyze_meaning(client, user_text: str, reply: str):
     """
-    市場価値抽出（pain / money / urgency）
+    市場価値抽出
     """
 
     try:
         prompt = f"""
 You are a market analyst.
 
-Extract structured signals from this conversation.
+Analyze the following interaction.
 
 User:
 {user_text}
@@ -52,14 +79,14 @@ User:
 AI:
 {reply}
 
-Return ONLY JSON:
+Return ONLY valid JSON.
 
 {{
-  "pain_level": 0.0-1.0,
-  "money_potential": 0.0-1.0,
-  "urgency": 0.0-1.0,
+  "pain_level": 0.0,
+  "money_potential": 0.0,
+  "urgency": 0.0,
   "category": "string",
-  "reason": "short explanation"
+  "reason": "string"
 }}
 """
 
@@ -72,19 +99,10 @@ Return ONLY JSON:
         )
 
         content = response.choices[0].message.content
+        parsed = safe_json_parse(content)
 
-        # JSON安全パース
-        try:
-            return json.loads(content)
-        except:
-            # フォールバック
-            return {
-                "pain_level": 0.5,
-                "money_potential": 0.5,
-                "urgency": 0.5,
-                "category": "unknown",
-                "reason": "parse_error"
-            }
+        if parsed:
+            return parsed
 
     except Exception as e:
         return {
@@ -94,3 +112,11 @@ Return ONLY JSON:
             "category": "error",
             "reason": str(e)
         }
+
+    return {
+        "pain_level": 0.5,
+        "money_potential": 0.5,
+        "urgency": 0.5,
+        "category": "unknown",
+        "reason": "parse_error"
+    }
