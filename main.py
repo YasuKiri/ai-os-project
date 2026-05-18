@@ -56,16 +56,15 @@ LEARNING_BUFFER = []
 # =========================================================
 # ■ SAFE NORMALIZER
 # =========================================================
-def normalize_posts(raw_market_posts):
-    if not raw_market_posts:
+def normalize_posts(posts):
+    if not posts:
         return []
 
-    normalized = []
-
-    for p in raw_market_posts:
+    out = []
+    for p in posts:
 
         if isinstance(p, str):
-            normalized.append({
+            out.append({
                 "title": p[:80],
                 "text": p,
                 "pain": 0.5,
@@ -77,7 +76,7 @@ def normalize_posts(raw_market_posts):
             })
 
         elif isinstance(p, dict):
-            normalized.append({
+            out.append({
                 "title": str(p.get("title", "")),
                 "text": str(p.get("text", "")),
                 "pain": float(p.get("pain", 0.5) or 0.5),
@@ -88,11 +87,11 @@ def normalize_posts(raw_market_posts):
                 "execution_cost": float(p.get("execution_cost", 0.5) or 0.5),
             })
 
-    return normalized
+    return out
 
 
 # =========================================================
-# ■ CLUSTER ASSIGNMENT（安全版）
+# ■ CLUSTER ASSIGNMENT（安定版）
 # =========================================================
 def assign_cluster(logs):
     try:
@@ -120,50 +119,48 @@ def assign_cluster(logs):
 
 
 # =========================================================
-# ■ PIPELINE（完全耐障害版）
+# ■ PIPELINE（完全フォールバック設計）
 # =========================================================
 def run_cluster_pipeline(cluster_id, raw_market_posts):
 
-    raw_market_posts = normalize_posts(raw_market_posts)
+    posts = normalize_posts(raw_market_posts)
 
-    if not raw_market_posts:
+    if not posts:
         return None, [], {}, {}, []
 
-    explored = raw_market_posts
-
-    # explorer
+    # -----------------------------
+    # EXPLORER
+    # -----------------------------
     try:
-        if hasattr(explorer, "transform"):
-            explored = explorer.transform(cluster_id, raw_market_posts)
+        explored = explorer.transform(cluster_id, posts)
     except:
-        explored = raw_market_posts
+        explored = posts
 
-    # filter
+    # -----------------------------
+    # FILTER
+    # -----------------------------
     try:
-        if hasattr(market_filter, "apply"):
-            explored = market_filter.apply(cluster_id, explored)
-    except:
-        pass
-
-    filtered = explored
-
-    # persona
-    try:
-        if hasattr(persona_engine, "set_cluster"):
-            persona_engine.set_cluster(cluster_id)
-
-        if hasattr(persona_engine, "transform"):
-            filtered = persona_engine.transform(cluster_id, explored)
+        filtered = market_filter.apply(cluster_id, explored)
     except:
         filtered = explored
 
-    if not filtered:
-        filtered = raw_market_posts
+    # -----------------------------
+    # PERSONA
+    # -----------------------------
+    try:
+        persona_engine.set_cluster(cluster_id)
+        transformed = persona_engine.transform(cluster_id, filtered)
+    except:
+        transformed = filtered
 
-    # candidates
+    if not transformed:
+        transformed = posts
+
+    # -----------------------------
+    # CANDIDATES
+    # -----------------------------
     candidates = []
-
-    for i, p in enumerate(filtered[:5]):
+    for i, p in enumerate(transformed[:5]):
         try:
             candidates.append(
                 BusinessCandidate(
@@ -182,9 +179,11 @@ def run_cluster_pipeline(cluster_id, raw_market_posts):
             continue
 
     if not candidates:
-        return None, filtered, {}, {}, []
+        return None, transformed, {}, {}, []
 
-    # simulation
+    # -----------------------------
+    # SIMULATION
+    # -----------------------------
     try:
         sim = simulator.simulate(cluster_id, candidates)
     except:
@@ -195,53 +194,58 @@ def run_cluster_pipeline(cluster_id, raw_market_posts):
     except:
         pass
 
-    # scoring
+    # -----------------------------
+    # SCORING
+    # -----------------------------
     try:
-        ranked = scoring.rank(cluster_id, filtered[:5], sim)
+        ranked = scoring.rank(cluster_id, transformed[:5], sim)
         sim_score = scoring.analyze(cluster_id, sim)
     except:
-        ranked = [{"item": p} for p in filtered[:5]]
+        ranked = [{"item": p} for p in transformed[:5]]
         sim_score = {}
 
-    # allocation
+    # -----------------------------
+    # ALLOCATION（強化フォールバック）
+    # -----------------------------
     try:
         allocation_result = allocator.allocate(cluster_id, ranked)
         allocation = allocation_result.get("allocations", [])
     except:
-        allocation = [{"item": p, "weight": 1.0} for p in filtered[:3]]
+        allocation = [{"item": p, "weight": 1.0} for p in transformed[:3]]
 
     if not allocation:
-        allocation = [{"item": p, "weight": 1.0} for p in filtered[:3]]
+        allocation = [{"item": p, "weight": 1.0} for p in transformed[:3]]
 
-    # decision
+    # -----------------------------
+    # DECISION INPUT
+    # -----------------------------
     passed_candidates = []
+    for i, p in enumerate(allocation[:3]):
+        item = p["item"]
 
-    for i, a in enumerate(allocation[:3]):
-        try:
-            item = a.get("item", {})
-
-            passed_candidates.append(
-                BusinessCandidate(
-                    id=str(i),
-                    title=item.get("title", ""),
-                    description=item.get("text", "")[:200],
-                    pain=float(item.get("pain", 0.5)),
-                    money=float(item.get("money", 0.5)),
-                    urgency=float(item.get("urgency", 0.5)),
-                    clarity=float(item.get("clarity", 0.5)),
-                    competition=float(item.get("competition", 0.5)),
-                    execution_cost=float(item.get("execution_cost", 0.5)),
-                )
+        passed_candidates.append(
+            BusinessCandidate(
+                id=str(i),
+                title=item.get("title", ""),
+                description=item.get("text", "")[:200],
+                pain=float(item.get("pain", 0.5)),
+                money=float(item.get("money", 0.5)),
+                urgency=float(item.get("urgency", 0.5)),
+                clarity=float(item.get("clarity", 0.5)),
+                competition=float(item.get("competition", 0.5)),
+                execution_cost=float(item.get("execution_cost", 0.5)),
             )
-        except:
-            continue
+        )
 
+    # -----------------------------
+    # DECISION
+    # -----------------------------
     try:
         decision = persona_engine.decide(passed_candidates)
     except:
         decision = None
 
-    return decision, filtered, sim, sim_score, allocation
+    return decision, transformed, sim, sim_score, allocation
 
 
 # =========================================================
@@ -258,7 +262,7 @@ def flush_learning():
     except:
         pass
 
-    LEARNING_BUFFER = []
+    LEARNING_BUFFER.clear()
 
 
 # =========================================================
@@ -279,16 +283,16 @@ async def webhook(req: Request):
         if not chat_id or not text:
             return {"ok": True}
 
-        # market
+        # MARKET
         try:
             raw_market_posts = fetch_market_posts(text)
         except:
             raw_market_posts = []
 
-        # cluster
+        # CLUSTER
         cluster_id = assign_cluster(LEARNING_BUFFER)
 
-        # pipeline
+        # PIPELINE
         decision, transformed, sim, sim_score, allocation = run_cluster_pipeline(
             cluster_id,
             raw_market_posts
@@ -303,7 +307,7 @@ async def webhook(req: Request):
             reply = ""
             evaluation = "unknown"
 
-        # snapshot
+        # SNAPSHOT
         try:
             save_snapshot(
                 mode="os",
@@ -320,7 +324,7 @@ async def webhook(req: Request):
         except:
             pass
 
-        # learning
+        # LEARNING BUFFER
         first = transformed[0] if transformed else {}
 
         LEARNING_BUFFER.append({
