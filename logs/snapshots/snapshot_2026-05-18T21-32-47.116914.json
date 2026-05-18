@@ -1,0 +1,22 @@
+{
+  "timestamp": "2026-05-18T21:32:47.116914",
+  "mode": "os",
+  "user_text": "初心者向け副業AIサービス",
+  "reply": "初心者向けの副業AIサービスには、以下のようなものがあります：\n\n1. **ライティング支援ツール** - AIを活用してブログ記事やSNS投稿のアイデアを提案するサービス。\n2. **デザイン生成ツール** - 簡単に使えるAIデザインツールで、ロゴやバナーを作成できるサービス。\n3. **オンライン教育プラットフォーム** - AIを使って学習プランをカスタマイズし、スキルを向上させるためのサービス。\n4. **データ分析ツール** - 簡単にデータを分析し、ビジネスインサイトを提供するAIツール。\n5. **バーチャルアシスタント** - タスク管理やスケジュール調整を手伝うAIアシスタントサービス。\n\nこれらのサービスは、初心者でも使いやすく、副業を始める手助けをしてくれます。",
+  "memory_snapshot": "\n\n",
+  "evaluation": "failure",
+  "meaning": null,
+  "patterns": {
+    "cluster": 0,
+    "simulation_score": {}
+  },
+  "diff": {},
+  "logs": {
+    "success_logs": [],
+    "failure_logs": []
+  },
+  "market_score": 0.0,
+  "final_score": 0.0,
+  "is_success_market": false,
+  "is_failure_market": true
+}

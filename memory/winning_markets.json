@@ -37435,5 +37435,287 @@
       "diff": 1.2
     },
     "is_winner": true
+  },
+  {
+    "timestamp": "2026-05-17T09:15:03.989951",
+    "input_text": "AIビジネスをやりたい。困りごとを解消するAIビジネスです",
+    "market": {
+      "label": "unknown",
+      "features": {
+        "pain": 0.5,
+        "money": 0.7,
+        "urgency": 0.6
+      }
+    },
+    "top_ranked": [],
+    "mvp": null,
+    "evaluation": "failure",
+    "meaning": {
+      "pain_level": 0.5,
+      "money_potential": 0.7,
+      "urgency": 0.6,
+      "category": "AI Solutions",
+      "reason": "The user expresses a desire to start an AI business focused on solving problems, indicating a potential market need. However, specific details about the target industry and user pain points are not yet provided, which affects the clarity of the analysis."
+    },
+    "repair_signal": {
+      "action": "explore",
+      "diff": 0.7
+    },
+    "is_winner": false
+  },
+  {
+    "timestamp": "2026-05-17T09:40:54.095422",
+    "input_text": "副業初心者",
+    "market": {
+      "label": "unknown",
+      "features": {
+        "pain": 0.2,
+        "money": 0.5,
+        "urgency": 0.3
+      }
+    },
+    "top_ranked": [],
+    "mvp": null,
+    "evaluation": "success",
+    "meaning": {
+      "pain_level": 0.2,
+      "money_potential": 0.5,
+      "urgency": 0.3,
+      "category": "副業",
+      "reason": "User is a beginner in side jobs and is seeking guidance on how to start, indicating a low to moderate level of pain and urgency in finding suitable opportunities."
+    },
+    "repair_signal": {
+      "action": "stable",
+      "diff": 1.0
+    },
+    "is_winner": true
+  },
+  {
+    "timestamp": "2026-05-17T22:14:44.053307",
+    "input_text": "あなたのAIモデルはGemini ですか？",
+    "market": {
+      "label": "unknown",
+      "features": {
+        "pain": 0.0,
+        "money": 0.0,
+        "urgency": 0.0
+      }
+    },
+    "top_ranked": [],
+    "mvp": null,
+    "evaluation": "success",
+    "meaning": {
+      "pain_level": 0.0,
+      "money_potential": 0.0,
+      "urgency": 0.0,
+      "category": "information_request",
+      "reason": "The user is inquiring about the AI model, indicating a low level of urgency and potential for financial gain."
+    },
+    "repair_signal": {
+      "action": "boost_money",
+      "diff": 1.2
+    },
+    "is_winner": true
+  },
+  {
+    "timestamp": "2026-05-17T22:15:06.179799",
+    "input_text": "それでは何ですか？",
+    "market": {
+      "label": "unknown",
+      "features": {
+        "pain": 0.0,
+        "money": 0.0,
+        "urgency": 0.0
+      }
+    },
+    "top_ranked": [],
+    "mvp": null,
+    "evaluation": "failure",
+    "meaning": {
+      "pain_level": 0.0,
+      "money_potential": 0.0,
+      "urgency": 0.0,
+      "category": "general inquiry",
+      "reason": "The user is asking for clarification or more information, indicating a neutral stance without immediate needs or financial implications."
+    },
+    "repair_signal": {
+      "action": "explore",
+      "diff": 0.7
+    },
+    "is_winner": false
+  },
+  {
+    "timestamp": "2026-05-17T22:15:32.003041",
+    "input_text": "あなたのAIモデルを教えてください",
+    "market": {
+      "label": "unknown",
+      "features": {
+        "pain": 0.2,
+        "money": 0.1,
+        "urgency": 0.3
+      }
+    },
+    "top_ranked": [],
+    "mvp": null,
+    "evaluation": "failure",
+    "meaning": {
+      "pain_level": 0.2,
+      "money_potential": 0.1,
+      "urgency": 0.3,
+      "category": "Information Request",
+      "reason": "The user is seeking information about the AI model, indicating a moderate level of interest but low urgency and financial potential."
+    },
+    "repair_signal": {
+      "action": "explore",
+      "diff": 0.7
+    },
+    "is_winner": false
+  },
+  {
+    "timestamp": "2026-05-18T10:01:38.387461",
+    "input_text": "副業に向いているビジネスは？",
+    "market": {
+      "label": "unknown",
+      "features": {
+        "pain": 0.2,
+        "money": 0.7,
+        "urgency": 0.5
+      }
+    },
+    "top_ranked": [],
+    "mvp": null,
+    "evaluation": "failure",
+    "meaning": {
+      "pain_level": 0.2,
+      "money_potential": 0.7,
+      "urgency": 0.5,
+      "category": "副業",
+      "reason": "副業に向いているビジネスの選択肢が多く、個人のスキルや興味に応じて収入を得る可能性が高いが、競争も激しいため、成功には努力が必要。"
+    },
+    "repair_signal": {
+      "action": "explore",
+      "diff": 0.7
+    },
+    "is_winner": false
+  },
+  {
+    "timestamp": "2026-05-18T21:32:20.272170",
+    "input_text": "初心者向け副業AIサービス",
+    "market": {
+      "label": "unknown",
+      "features": {
+        "pain": 0.2,
+        "money": 0.5,
+        "urgency": 0.3
+      }
+    },
+    "top_ranked": [],
+    "mvp": null,
+    "evaluation": "failure",
+    "meaning": {
+      "pain_level": 0.2,
+      "money_potential": 0.5,
+      "urgency": 0.3,
+      "category": "副業AIサービス",
+      "reason": "初心者向けの副業AIサービスは、手軽に始められるため需要があるが、競争が激しく、収益化には時間がかかる可能性がある。"
+    },
+    "repair_signal": {
+      "action": "explore",
+      "diff": 0.7
+    },
+    "is_winner": false
+  },
+  {
+    "timestamp": "2026-05-18T21:32:47.048779",
+    "input_text": "初心者向け副業AIサービス",
+    "market": {
+      "label": "unknown",
+      "features": {
+        "pain": 0.2,
+        "money": 0.5,
+        "urgency": 0.3
+      }
+    },
+    "top_ranked": [],
+    "mvp": null,
+    "evaluation": "failure",
+    "meaning": {
+      "pain_level": 0.2,
+      "money_potential": 0.5,
+      "urgency": 0.3,
+      "category": "副業支援サービス",
+      "reason": "初心者向けの副業AIサービスは需要があり、特にライティングやデザインなどの分野でのスキル向上が期待されるため、収益化の可能性がある。"
+    },
+    "repair_signal": {
+      "action": "explore",
+      "diff": 0.7
+    },
+    "is_winner": false
+  },
+  {
+    "timestamp": "2026-05-18T21:38:59.772248",
+    "input_text": "初心者向け副業AIサービス",
+    "market": {
+      "label": "unknown",
+      "features": {
+        "pain": 0.2,
+        "money": 0.7,
+        "urgency": 0.5
+      }
+    },
+    "top_ranked": [],
+    "mvp": null,
+    "evaluation": "failure",
+    "meaning": {
+      "pain_level": 0.2,
+      "money_potential": 0.7,
+      "urgency": 0.5,
+      "category": "副業AIサービス",
+      "reason": "初心者向けの副業AIサービスは、スキルを磨きながら収入を得る機会を提供するため、一定の需要があるが、競争も激しいため、収益化には時間がかかる可能性がある。"
+    },
+    "repair_signal": {
+      "action": "explore",
+      "diff": 0.7
+    },
+    "is_winner": false
+  },
+  {
+    "timestamp": "2026-05-18T21:52:08.911626",
+    "input_text": "初心者向け副業AIサービス",
+    "market": {
+      "label": "General market",
+      "features": {
+        "pain": 0.2,
+        "money": 0.7,
+        "urgency": 0.5
+      }
+    },
+    "top_ranked": [
+      {
+        "text": "AI副業おすすめ10選｜初心者でも安心の在宅ワーク【2025年最新版】 未経験・スキルなしでも始めやすいAI副業を厳選して紹介!AIライティングや翻訳、SNS運用、画像生成など、初心者向けの在宅ワーク10選。AI時代の新しい働き方・スキルアップを目指しましょう。【2025年最新版】",
+        "score": 0.194
+      },
+      {
+        "text": "Episode 3: The Dissociative Table Technique - EBT 28 Apr 2021 · Listen in to hear Melissa, Bridger and Caleb discuss the article, \"Dissociative Table Technique...” by George Fraser M.D..",
+        "score": 0.1705
+      }
+    ],
+    "mvp": {
+      "winner": "一般市場",
+      "mvp": "1. **ターゲット顧客**: オンラインショッピングを利用するが、商品選定に困っている消費者。\n\n2. **解決する痛み**: 消費者は数多くの選択肢に圧倒され、自分に最適な商品を見つけられず、選択疲れやフラストレーションを抱えている。\n\n3. **MVPプロダクト案**: AIを活用したパーソナライズド商品推薦アプリ。\n\n4. **最小機能**:\n   - ユーザーの好みやニーズに基づいた商品推薦機能。\n   - レビューや評価を集約した信頼できる商品データベース。\n   - 購入履歴や行動データをもとにしたフィードバック機能。\n\n5. **収益モデル**: 月額サブスクリプションモデル（基本機能は無料で提供し、プレミアム機能を月額料金で提供）。\n\n6. **最初の10人の獲得方法**: ソーシャルメディアやオンラインフォーラムでのターゲティング広告を活用し、初期ユーザーに対して無料トライアルを提供する。\n\n7. **なぜ今売れるか（タイミング）**: パンデミック後のオンラインショッピングの急増により、消費者が商品選定に困っている状況が続いているため、信頼できる商品推薦サービスの需要が高まっている。さらに、AI技術の進化により、パーソナライズの精度が向上しており、今こそこの解決策が求められている。"
+    },
+    "evaluation": "failure",
+    "meaning": {
+      "pain_level": 0.2,
+      "money_potential": 0.7,
+      "urgency": 0.5,
+      "category": "副業AIサービス",
+      "reason": "初心者向けの副業AIサービスは、手軽に始められるため需要が高く、収益化の可能性もあるが、競争が激しいため差別化が必要。"
+    },
+    "repair_signal": {
+      "action": "explore",
+      "diff": 0.7
+    },
+    "is_winner": false
   }
 ]

@@ -1,5 +1,4 @@
 from typing import List, Dict, Any
-import re
 
 
 # =========================================================
@@ -14,7 +13,7 @@ def rule_based_label(posts: List[str]) -> str:
         ("Customer support", ["support", "help", "問い合わせ"]),
         ("Invoice / Finance", ["invoice", "payment", "請求", "支払い"]),
         ("Content creation", ["content", "video", "writing", "記事"]),
-        ("Developer tools", ["api", "code", "bug", "error"])
+        ("Developer tools", ["api", "code", "bug", "error"]),
     ]
 
     for label, keywords in rules:
@@ -25,15 +24,18 @@ def rule_based_label(posts: List[str]) -> str:
 
 
 # =========================================================
-# ■ MAIN LLM LABELER (SAFE WRAPPER)
+# ■ MAIN LABELER
 # =========================================================
 def label_cluster(client, raw_posts: List[Dict[str, Any]]) -> str:
 
     try:
         texts = [
             p.get("text", "") if isinstance(p, dict) else str(p)
-            for p in raw_posts
+            for p in raw_posts[:10]
         ]
+
+        if not texts:
+            return "General market"
 
         prompt = f"""
 You are a market analyst.
@@ -46,7 +48,7 @@ Rules:
 - max 8 words
 
 Posts:
-{texts[:10]}
+{texts}
 """
 
         response = client.chat.completions.create(
@@ -61,19 +63,16 @@ Posts:
         label = response.choices[0].message.content.strip()
 
         if not label:
-            raise ValueError("Empty label")
+            raise ValueError("empty label")
 
         return label
 
     except Exception as e:
         print("[CLUSTER LABEL FALLBACK]", e)
 
-        # =====================================================
-        # ■ FALLBACK LAYER
-        # =====================================================
         try:
             return rule_based_label(
-                [p.get("text", "") for p in raw_posts]
+                [p.get("text", "") for p in raw_posts if isinstance(p, dict)]
             )
         except Exception:
             return "Unknown market"

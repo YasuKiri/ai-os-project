@@ -1,4 +1,7 @@
-def compare_clusters(client, ranked_clusters):
+from typing import List, Dict, Any
+
+
+def compare_clusters(client, ranked_clusters: List[Dict[str, Any]]) -> List[Dict[str, Any]]:
     """
     cluster同士を比較して勝ち市場を出す
     """
@@ -13,15 +16,21 @@ def compare_clusters(client, ranked_clusters):
     # =====================================================
     for c in ranked_clusters:
 
-        label = c.get("label", c.get("cluster"))
-        posts = c.get("raw_posts", [])
+        try:
+            label = c.get("label", c.get("cluster", "unknown"))
+            posts = c.get("raw_posts", [])
 
-        sample_text = "\n".join([
-            p.get("title", "") + " " + p.get("text", "")
-            for p in posts[:5]
-        ])
+            sample_text = "\n".join([
+                f'{p.get("title", "")} {p.get("text", "")}'
+                for p in posts[:5]
+                if isinstance(p, dict)
+            ])
 
-        prompt = f"""
+            # 空投稿対策
+            if not sample_text.strip():
+                sample_text = "No market posts"
+
+            prompt = f"""
 あなたはマーケットアナリストです。
 
 以下の市場を評価してください。
@@ -47,54 +56,76 @@ growth: x
 score: x
 """
 
-        try:
             res = client.chat.completions.create(
                 model="gpt-4o-mini",
                 messages=[{"role": "user", "content": prompt}],
                 temperature=0.2
             )
 
-            text = res.choices[0].message.content
+            text = res.choices[0].message.content or ""
 
             # =================================================
-            # ■ ② パース（簡易）
+            # ■ ② パース（安全版）
             # =================================================
             values = {
                 "pain": 0.5,
                 "money": 0.5,
                 "growth": 0.5,
-                "score": c.get("score", 0.0)
+                "score": float(c.get("score", 0.0))
             }
 
             for line in text.split("\n"):
-                if ":" in line:
-                    k, v = line.split(":")
-                    k = k.strip()
-                    try:
-                        values[k] = float(v.strip())
-                    except:
-                        pass
+                if ":" not in line:
+                    continue
+
+                parts = line.split(":", 1)
+                if len(parts) != 2:
+                    continue
+
+                k = parts[0].strip().lower()
+                v = parts[1].strip()
+
+                try:
+                    values[k] = float(v)
+                except:
+                    pass
+
+            final_score = (
+                values["pain"] * 0.4 +
+                values["money"] * 0.4 +
+                values["growth"] * 0.2
+            )
 
             enriched.append({
                 "label": label,
-                "base_score": c.get("score", 0),
+                "base_score": float(c.get("score", 0)),
                 "pain": values["pain"],
                 "money": values["money"],
                 "growth": values["growth"],
-                "final_score": (
-                    values["pain"] * 0.4 +
-                    values["money"] * 0.4 +
-                    values["growth"] * 0.2
-                ),
+                "final_score": round(final_score, 4),
                 "raw": c
             })
 
         except Exception as e:
             print("[CLUSTER COMPARE ERROR]", e)
 
+            # fallback追加
+            enriched.append({
+                "label": c.get("label", "unknown"),
+                "base_score": float(c.get("score", 0)),
+                "pain": 0.5,
+                "money": 0.5,
+                "growth": 0.5,
+                "final_score": float(c.get("score", 0)),
+                "raw": c
+            })
+
     # =====================================================
     # ■ ③ ランキング
     # =====================================================
-    enriched.sort(key=lambda x: x["final_score"], reverse=True)
+    enriched.sort(
+        key=lambda x: x.get("final_score", 0),
+        reverse=True
+    )
 
     return enriched

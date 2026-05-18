@@ -1,0 +1,30 @@
+{
+  "timestamp": "2026-05-18T21:52:08.985268",
+  "mode": "os",
+  "user_text": "初心者向け副業AIサービス",
+  "reply": "初心者向けの副業AIサービスには、以下のようなものがあります：\n\n1. **オンラインコンテンツ作成**: AIを利用してブログ記事やSNS投稿を自動生成するサービス。例えば、Copy.aiやJasperなど。\n\n2. **デザイン支援**: CanvaやDesignhillなどのツールを使って、AIがデザインの提案をしてくれるサービス。\n\n3. **データ分析**: Google AnalyticsやTableauなどのAI機能を活用して、自分のビジネスのデータを分析し、改善点を見つける。\n\n4. **カスタマーサポート**: チャットボットを利用して、顧客からの問い合わせに自動で対応するサービス。ZendeskやIntercomなど。\n\n5. **オンライン教育**: AIを使った学習プラットフォームで、個人の学習スタイルに合わせた教材を提供するサービス。Khan AcademyやCourseraなど。\n\nこれらのサービスを活用することで、初心者でも手軽に副業を始めることができます。",
+  "memory_snapshot": "\n\n",
+  "evaluation": "failure",
+  "meaning": null,
+  "patterns": {
+    "cluster": 0,
+    "simulation_score": {
+      "cluster_id": 0,
+      "expected_value": 0.0,
+      "success_rate": 0.0,
+      "risk": 1.0,
+      "volatility": 1.0,
+      "confidence": 0.0,
+      "roi_score": 0.0
+    }
+  },
+  "diff": {},
+  "logs": {
+    "success_logs": [],
+    "failure_logs": []
+  },
+  "market_score": 0.0,
+  "final_score": 0.0,
+  "is_success_market": false,
+  "is_failure_market": true
+}
