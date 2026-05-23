@@ -1,64 +1,80 @@
+import traceback
+import json
+
+from core.decision.roi_engine import compute_roi_score
+
+
+# =========================================================
+# ■ MVP GENERATION → REVENUE ENGINE VERSION
+# =========================================================
 def generate_mvp(client, debate_result, final_markets):
-    """
-    勝ち市場 → MVPビジネスに変換する
-    """
 
     if not final_markets and not debate_result:
-        return None
+        return build_default_mvp()
 
     # =====================================================
-    # ■ 1. 勝ち市場決定
+    # ■ 1. WINNER SELECTION
     # =====================================================
     winner = None
 
-    if debate_result and debate_result.get("winner"):
-        winner = debate_result["winner"]
+    try:
+        if debate_result and debate_result.get("winner"):
+            winner = debate_result["winner"]
+    except:
+        winner = None
 
     if not winner and final_markets:
         winner = final_markets[0].get("label", "unknown")
 
     # =====================================================
-    # ■ 2. 市場情報抽出
+    # ■ 2. MARKET DATA BUILD
     # =====================================================
-    market_data = str(final_markets[:3])
+    market_data = final_markets[:3]
 
     debate_text = ""
-    if debate_result:
-        for a in debate_result.get("arguments", []):
-            debate_text += f"\n{a.get('market')}: {a.get('argument')}"
+    try:
+        if debate_result:
+            for a in debate_result.get("arguments", []):
+                debate_text += f"\n{a.get('market')}: {a.get('argument')}"
+    except:
+        pass
 
     # =====================================================
-    # ■ 3. MVP生成プロンプト
+    # ■ 3. STRUCTURED MVP PROMPT
     # =====================================================
     prompt = f"""
-あなたはトップクラスのスタートアップ創業者です。
+あなたはトップレベルのシリコンバレー創業者です。
 
-以下の「勝ち市場」から、即収益化可能なMVPを設計してください。
+以下の勝ち市場から「必ず収益化できるMVP」を設計してください。
 
 # 勝ち市場
 {winner}
 
 # 市場データ
-{market_data}
+{json.dumps(market_data, ensure_ascii=False)}
 
-# AIディベート内容
+# ディベート
 {debate_text}
 
 ---
 
-必ず以下を出力してください：
+必ずJSONで出力してください：
 
-1. ターゲット顧客（1行）
-2. 解決する痛み（超具体的）
-3. MVPプロダクト案（シンプルに1つ）
-4. 最小機能（3つ）
-5. 収益モデル（月額 or 従量課金）
-6. 最初の10人の獲得方法
-7. なぜ今売れるか（タイミング）
+{{
+  "target_user": "",
+  "pain": 0.0,
+  "solution": "",
+  "mvp": "",
+  "features": ["", "", ""],
+  "monetization": "",
+  "first_customers": "",
+  "why_now": "",
+  "validation_24h": ""
+}}
 """
 
     # =====================================================
-    # ■ 4. LLM生成
+    # ■ 4. LLM CALL
     # =====================================================
     try:
         res = client.chat.completions.create(
@@ -67,14 +83,77 @@ def generate_mvp(client, debate_result, final_markets):
             temperature=0.7
         )
 
-        return {
-            "winner": winner,
-            "mvp": res.choices[0].message.content
-        }
+        raw = res.choices[0].message.content
 
     except Exception as e:
         print("[MVP GENERATION ERROR]", e)
-        return {
-            "winner": winner,
-            "mvp": None
+        return build_default_mvp()
+
+    # =====================================================
+    # ■ 5. PARSE SAFE JSON
+    # =====================================================
+    try:
+        parsed = json.loads(raw)
+    except:
+        parsed = {
+            "raw": raw,
+            "parse_error": True
         }
+
+    # =====================================================
+    # ■ 6. ROI ENRICHMENT（ここが重要）
+    # =====================================================
+    try:
+        roi_input = {
+            "pain": parsed.get("pain", 0.5),
+            "money": 0.5,
+            "urgency": 0.5,
+            "competition": 0.5,
+            "trend": 0.5,
+            "execution_cost": 0.5
+        }
+
+        parsed["roi"] = compute_roi_score(roi_input)
+
+    except Exception:
+        traceback.print_exc()
+        parsed["roi"] = {
+            "roi_score": 0.5,
+            "roi_level": "unknown",
+            "reasons": []
+        }
+
+    # =====================================================
+    # ■ 7. STRUCTURED OUTPUT WRAP
+    # =====================================================
+    return {
+        "winner": winner,
+        "mvp": parsed,
+        "market_context": market_data
+    }
+
+
+# =========================================================
+# ■ DEFAULT
+# =========================================================
+def build_default_mvp():
+
+    return {
+        "winner": "unknown",
+        "mvp": {
+            "target_user": "unknown",
+            "pain": 0.5,
+            "solution": "none",
+            "mvp": "none",
+            "features": [],
+            "monetization": "none",
+            "first_customers": "none",
+            "why_now": "none",
+            "validation_24h": "none",
+            "roi": {
+                "roi_score": 0.5,
+                "roi_level": "unknown",
+                "reasons": []
+            }
+        }
+    }
